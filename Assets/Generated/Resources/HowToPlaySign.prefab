@@ -706,22 +706,24 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<b>GRIP</b>  grab a weapon with either hand
+  m_text: '<b>GRIP</b>  take a weapon off the armory wall (left wall)
 
-    <b>TRIGGER</b>  fire
-    (shooting hand only)
+    <b>TRIGGER</b> 
+    fire (shooting hand only)
 
-    <b>SUPPORT HAND</b>  grip the handguard, or cup the
-    pistol hand: steadier, less recoil
+    <b>SUPPORT HAND</b>  grip the handguard: steadier,
+    less recoil. Rifles need it!
 
-    <b>A / X</b>  reload      <b>B / Y</b> 
-    semi / auto, or work the sniper bolt
+    <b>A / X</b>  drop the magazine.  <b>RELOAD</b> 
+    grip a magazine at your hip, push it in
 
-    <b>LEFT STICK</b>  teleport      <b>RIGHT
-    STICK</b>  turn
+    <b>B / Y</b>  semi / auto, or work
+    the sniper bolt
 
-    <b>FLOOR HEIGHT</b>  rest a controller on the floor, click
-    both sticks for 1 s'
+    <b>LEFT STICK</b>  teleport      <b>RIGHT STICK</b>  turn
+
+    <b>FLOOR
+    HEIGHT</b>  rest a controller on the floor, click both sticks for 1 s'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 49fdfd86a653215148bfea39cf1bb027, type: 2}
   m_sharedMaterial: {fileID: -4449340106992077729, guid: 49fdfd86a653215148bfea39cf1bb027, type: 2}

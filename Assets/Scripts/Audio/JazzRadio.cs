@@ -84,6 +84,13 @@ namespace VRRange.Audio
             Refresh();
         }
 
+        /// <summary>Music volume 0..1 (0.5.0: the tablets' radio page has - / + buttons).</summary>
+        public float Volume
+        {
+            get => m_Volume;
+            set { m_Volume = Mathf.Clamp01(value); if (m_Source != null) m_Source.volume = m_Volume; Refresh(); }
+        }
+
         public void TurnOff()
         {
             m_Index = -1;

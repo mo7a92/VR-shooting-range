@@ -31,10 +31,13 @@ namespace VRRange.Tests
             var display = radio.GetComponentInChildren<TMP_Text>();
             StringAssert.Contains("Bossa Antigua", display.text); StringAssert.Contains("Kevin MacLeod", display.text, "the CC BY credit is shown");
             // menu button: same as a grip
-            var ui = Object.FindFirstObjectByType<RangeUI>();
-            Assert.IsNotNull(ui.radioButton, "radio button on the target-controls panel");
-            ui.radioButton.onClick.Invoke(); yield return null;
-            Assert.AreEqual(1, radio.Station); StringAssert.Contains(radio.NowPlaying, ui.radioButton.GetComponentInChildren<TMP_Text>().text);
+            // 0.5.0: the radio page of every booth tablet
+            var tab = RangeTablet.All.First(t => t.laneIndex == 0);
+            Assert.IsNotNull(tab.radioNextButton, "radio page on the booth tablet");
+            tab.radioNextButton.onClick.Invoke(); yield return null;
+            Assert.AreEqual(1, radio.Station); StringAssert.Contains(radio.NowPlaying, tab.radioNowPlaying.text);
+            float vol = radio.Volume; tab.volumeUpButton.onClick.Invoke(); Assert.Greater(radio.Volume, vol, "volume +"); Assert.AreEqual(radio.Volume, radio.Source.volume, 1e-4f);
+            tab.volumeDownButton.onClick.Invoke(); Assert.AreEqual(vol, radio.Volume, 1e-4f, "volume -");
             // grip on the radio through the interaction manager (a hand or a ray select): next station, then the radio lets go
             var hand = XrTestRig.MakeHand("RadioHand", radio.transform.position, Quaternion.identity, InteractorHandedness.Right);
             var si = radio.GetComponent<XRSimpleInteractable>(); Assert.IsNotNull(si, "the radio is interactable");
@@ -42,7 +45,8 @@ namespace VRRange.Tests
             Assert.AreEqual(2, radio.Station, "a grip switches station"); Assert.IsFalse(si.isSelected, "the radio is let go after the press");
             radio.Next(); Assert.AreEqual(3, radio.Station);
             radio.Next(); Assert.IsFalse(radio.IsOn, "after the last station it turns off"); yield return null;
-            Assert.IsFalse(radio.Source.isPlaying); StringAssert.Contains("off", ui.radioButton.GetComponentInChildren<TMP_Text>().text);
+            Assert.IsFalse(radio.Source.isPlaying); StringAssert.Contains("off", tab.radioNowPlaying.text);
+            tab.radioPowerButton.onClick.Invoke(); Assert.IsTrue(radio.IsOn, "Turn on"); tab.radioPowerButton.onClick.Invoke(); Assert.IsFalse(radio.IsOn, "Turn off");
             radio.Next(); Assert.IsTrue(radio.IsOn); Assert.AreEqual(0, radio.Station, "and back on from the first");
             Object.Destroy(hand.gameObject);
         }

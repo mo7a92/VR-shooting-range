@@ -35,10 +35,11 @@ namespace VRRange.Editor
             var font = UiBuilder.GetFont();
             Text(root, "Title", "HOW TO PLAY", font, 0.038f, new Vector3(0f, h * 0.5f - 0.04f, -0.0075f), new Color(1f, 0.72f, 0.2f), FontStyles.Bold, w - 0.04f, 0.05f);
             string body =
-                "<b>GRIP</b>  grab a weapon with either hand\n" +
+                "<b>GRIP</b>  take a weapon off the armory wall (left wall)\n" +
                 "<b>TRIGGER</b>  fire (shooting hand only)\n" +
-                "<b>SUPPORT HAND</b>  grip the handguard, or cup the pistol hand: steadier, less recoil\n" +
-                "<b>A / X</b>  reload      <b>B / Y</b>  semi / auto, or work the sniper bolt\n" +
+                "<b>SUPPORT HAND</b>  grip the handguard: steadier, less recoil. Rifles need it!\n" +
+                "<b>A / X</b>  drop the magazine.  <b>RELOAD</b>  grip a magazine at your hip, push it in\n" +
+                "<b>B / Y</b>  semi / auto, or work the sniper bolt\n" +
                 "<b>LEFT STICK</b>  teleport      <b>RIGHT STICK</b>  turn\n" +
                 "<b>FLOOR HEIGHT</b>  rest a controller on the floor, click both sticks for 1 s";
             Text(root, "Body", body, font, 0.021f, new Vector3(0f, -0.035f, -0.0075f), new Color(0.92f, 0.92f, 0.9f), FontStyles.Normal, w - 0.05f, h - 0.1f, TextAlignmentOptions.TopLeft);

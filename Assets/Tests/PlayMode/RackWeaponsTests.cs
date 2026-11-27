@@ -36,7 +36,7 @@ namespace VRRange.Tests
         XRDirectInteractor Hand(string name = "R") { var h = XrTestRig.MakeHand(name, HandPos, Quaternion.identity, InteractorHandedness.Right); m_Temp.Add(h.gameObject); return h; }
 
         [UnityTest]
-        public IEnumerator RackRiflesStartInTheirRackSocketsLoadedAndTracked()
+        public IEnumerator RiflesStartOnTheirWallHooksLoadedAndTracked()
         {
             Assert.IsNull(GameObject.Find("RackRifleAKM"), "the static decor AKM is gone"); Assert.IsNull(GameObject.Find("RackRifleBolt"), "the static decor bolt-action is gone");
             foreach (var cls in new[] { WeaponClass.AssaultRifle, WeaponClass.SniperRifle })
@@ -44,11 +44,12 @@ namespace VRRange.Tests
                 var w = XrTestRig.Find(cls);
                 Assert.IsTrue(w.Grab.isSelected, $"{w.DisplayName} starts socketed");
                 var socket = w.Grab.interactorsSelecting[0] as XRSocketInteractor;
-                Assert.IsNotNull(socket, $"{w.DisplayName}: held by a socket"); StringAssert.StartsWith("RackSocket_", socket.name);
-                Assert.AreSame(socket, w.GetComponent<WeaponHome>().HomeSocket, $"{w.DisplayName}: its home is the rack");
+                Assert.IsNotNull(socket, $"{w.DisplayName}: held by a socket"); StringAssert.StartsWith("WallSocket_", socket.name);
+                Assert.AreSame(socket, w.GetComponent<WeaponHome>().HomeSocket, $"{w.DisplayName}: its home is its hook on the armory wall");
                 Assert.AreEqual(w.MagazineSize, w.Rounds, $"{w.DisplayName}: loaded");
                 Assert.IsTrue(GameModeManager.Instance.Weapons.Contains(w), $"{w.DisplayName}: refilled on mode restarts and shown on the HUD");
-                Assert.Less(Vector3.Distance(w.transform.position, GameObject.Find("GunRack").transform.position), 1.2f, $"{w.DisplayName}: on the gun rack");
+                Assert.IsTrue(socket.transform.IsChildOf(GameObject.Find("ArmoryWall").transform), $"{w.DisplayName}: its hook is on the armory wall (0.5.0)");
+                Assert.Less(Vector3.Distance(w.transform.position, socket.transform.position), 0.02f, $"{w.DisplayName}: hangs on it");
             }
             yield return null;
         }
@@ -85,8 +86,18 @@ namespace VRRange.Tests
                 Assert.IsTrue(sniper.CycleBolt()); yield return XrTestRig.WaitSeconds(sniper.Definition.boltCycleSeconds + 0.1f);
             }
             Assert.AreEqual(0, sniper.Rounds); Assert.AreEqual(5, fired);
-            sniper.StartReload(); yield return XrTestRig.WaitSeconds(sniper.Definition.reloadSeconds + sniper.Definition.boltCycleSeconds + 0.3f);
-            Assert.AreEqual(5, sniper.Rounds, "five-round magazine refilled"); Assert.IsFalse(sniper.NeedsBoltCycle, "reload chambers a round");
+            // 0.5.0: the bolt action is reloaded with a stripper clip pushed into the action by the other hand; the fired case is
+            // still in the chamber, so the bolt is worked afterwards
+            Assert.IsNull(sniper.EjectMagazine(), "the fixed magazine does not drop"); Assert.IsTrue(sniper.HasMagazine);
+            var clipHand = XrTestRig.MakeHand("ClipHand", sniper.MagWell.position + Vector3.right * 0.2f, Quaternion.identity, InteractorHandedness.Left);
+            var clip = sniper.SpawnMagazine(sniper.MagWell.position + Vector3.up * 0.3f, sniper.MagWell.rotation, 5);
+            Assert.IsTrue(clip.IsStripperClip);
+            yield return XrTestRig.InsertByHand(clipHand, sniper, clip);
+            Assert.AreEqual(5, sniper.Rounds, "five rounds stripped into the magazine"); Assert.IsTrue(clip == null || clip.IsConsumed);
+            Assert.IsFalse(sniper.NeedsBoltCycle, "the bolt was worked after the last shot");
+            yield return XrTestRig.WaitSeconds(sniper.Definition.SecondsBetweenShots + 0.05f);
+            Assert.IsTrue(sniper.TryFire(), "fires from the fresh clip"); Assert.AreEqual(4, sniper.Rounds);
+            Object.Destroy(clipHand.gameObject);
             sniper.ToggleFireMode(); Assert.AreEqual(FireMode.Semi, sniper.CurrentFireMode, "B / Y works the bolt; there is no auto mode");
             XrTestRig.Release(hand, sniper);
         }

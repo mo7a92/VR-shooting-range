@@ -191,6 +191,7 @@ namespace VRRange.Tests
                 {
                     string tag = $"{cfg} {(h.IsLeft ? "support(L)" : "shooting(R)")}";
                     var other = withSupport ? (h.IsLeft ? right : left) : null;
+                    h.RefreshContactShapes(); // 0.5.0: measure against where the (swaying) weapon is now, not the last solve's snapshot
                     // 1. skin depth inside the weapon and inside the other hand
                     var depth = MeasureDepths(h, wcv, other);
                     report.AppendLine($"{tag}: max depth {depth.max * 1000f:0.0} mm, {depth.inside}/{depth.total} vertices inside ({depth.Fraction * 100f:0.00} %), de-penetration push {h.DepenetrationOffset.magnitude * 1000f:0.0} mm ({h.DepenetrationInfo})");

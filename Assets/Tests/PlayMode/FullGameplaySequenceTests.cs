@@ -50,9 +50,10 @@ namespace VRRange.Tests
             var manager = XrTestRig.Manager;
 
             // 3. Select a game mode from the VR menu
-            ui.difficultyButtons[1].onClick.Invoke();
-            ui.freePracticeButton.onClick.Invoke(); yield return null;
-            Assert.AreEqual(GameMode.FreePractice, gm.CurrentMode); Assert.IsTrue(ui.mainMenuPanel.activeSelf, "menus never hide"); Assert.IsTrue(ui.laneControlsPanel.activeSelf);
+            var tab = RangeTablet.All.First(t => t.laneIndex == 2); // 0.5.0: the booth tablet is the menu
+            tab.difficultyButtons[1].onClick.Invoke();
+            tab.practiceButton.onClick.Invoke(); yield return null;
+            Assert.AreEqual(GameMode.FreePractice, gm.CurrentMode); Assert.AreEqual(5, RangeTablet.All.Count, "a tablet in every booth, never hidden");
 
             // 4. Pick up the pistol with the right hand
             var pistol = XrTestRig.Find(WeaponClass.Pistol); var rifle = XrTestRig.Find(WeaponClass.Rifle); var smg = XrTestRig.Find(WeaponClass.SubmachineGun);
@@ -66,9 +67,12 @@ namespace VRRange.Tests
             for (int i = 0; i < 3; i++) { XrTestRig.PullTrigger(rInteractor, pistol); XrTestRig.ReleaseTrigger(rInteractor, pistol); yield return XrTestRig.WaitSeconds(pistol.Definition.SecondsBetweenShots + 0.02f); }
             Assert.AreEqual(shotsBefore + 3, ScoreManager.Instance.Stats.shotsFired, "three shots counted");
             Assert.AreEqual(pistol.MagazineSize - 3, pistol.Rounds);
-            pistol.StartReload(); yield return null; Assert.IsTrue(pistol.IsReloading);
-            yield return XrTestRig.WaitSeconds(pistol.Definition.reloadSeconds + 0.4f);
+            // 0.5.0 manual reload: drop the magazine, push a fresh one in with the other hand
+            var dropped = pistol.EjectMagazine(); Assert.IsNotNull(dropped, "A / X drops the magazine"); Assert.IsFalse(pistol.HasMagazine);
+            var reloadHand = XrTestRig.MakeHand("ReloadHand", pistol.MagWell.position + Vector3.left * 0.2f, Quaternion.identity, InteractorHandedness.Left);
+            yield return XrTestRig.InsertByHand(reloadHand, pistol, pistol.SpawnMagazine(pistol.MagWell.position + Vector3.down * 0.3f, pistol.MagWell.rotation, pistol.MagazineSize));
             Assert.AreEqual(pistol.MagazineSize, pistol.Rounds, "reloaded");
+            Object.Destroy(reloadHand.gameObject);
 
             // 6. Switch to the rifle (put the pistol back first)
             manager.SelectExit((IXRSelectInteractor)rInteractor, (IXRSelectInteractable)pistol.Grab); yield return null;
@@ -85,7 +89,7 @@ namespace VRRange.Tests
             Assert.Greater(rifle.Handling.TwoHandBlend, 0.9f);
 
             // 8. Fire at moving targets (Moving Target Challenge, Medium) in automatic mode
-            ui.movingButton.onClick.Invoke();
+            tab.movingButton.onClick.Invoke();
             yield return XrTestRig.WaitUntil(() => gm.State == ModeState.Running, 6f, "countdown");
             Assert.IsTrue(gm.Lanes.All(l => l.Motion.Motion != TargetMotion.Static), "targets are moving");
             rifle.ToggleFireMode(); Assert.AreEqual(FireMode.Auto, rifle.CurrentFireMode);
@@ -115,17 +119,17 @@ namespace VRRange.Tests
             Time.timeScale = 1f;
 
             // 11. View the final score
-            Assert.IsTrue(ui.resultsPanel.activeSelf, "results shown");
-            StringAssert.Contains("Moving Target Challenge complete", ui.resultsTitle.text);
+            Assert.AreEqual(TabletPage.Results, tab.Page, "results shown on the tablet");
+            StringAssert.Contains("Moving Target Challenge complete", tab.resultsTitle.text);
             Assert.Greater(gm.LastResult.stats.score, 0); Assert.IsTrue(gm.LastResult.isNewPersonalBest);
             Assert.AreEqual(gm.LastResult.stats.score, GameModeManager.PersonalBest(GameMode.MovingTargetChallenge, Difficulty.Medium), "best persisted");
 
             // 12. Restart
-            ui.restartButton.onClick.Invoke(); yield return null;
+            tab.restartButton.onClick.Invoke(); yield return null;
             Assert.AreEqual(ModeState.Countdown, gm.State); Assert.AreEqual(0, ScoreManager.Instance.Stats.score); Assert.AreEqual(0, ScoreManager.Instance.Stats.shotsFired);
             Assert.IsTrue(XrTestRig.AllWeapons().All(w => w.Rounds == w.MagazineSize && !w.IsReloading), "all weapons refilled");
             Assert.IsTrue(gm.Lanes.All(l => l.Target.HitsSinceReset == 0), "targets reset");
-            Assert.IsFalse(ui.resultsPanel.activeSelf);
+            Assert.IsTrue(RangeTablet.All.All(t => t.gameObject.activeInHierarchy), "tablets stay");
 
             // cleanup and cross-system state
             smg.GetComponent<WeaponHome>().ReturnHome(); yield return null;

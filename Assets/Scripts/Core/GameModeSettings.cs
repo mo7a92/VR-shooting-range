@@ -5,6 +5,8 @@ namespace VRRange.Core
     public enum GameMode { FreePractice, AccuracyChallenge, MovingTargetChallenge }
     public enum Difficulty { Easy, Medium, Hard }
     public enum TargetMotion { Static, Horizontal, NearFar, Random, PopUp }
+    /// <summary>0.5.0 target variants: paper bullseye, IPSC-style cardboard silhouette (A / C / D zones), swinging steel plate, small precision bullseye.</summary>
+    public enum TargetType { Bullseye, Silhouette, Steel, Precision }
 
     [CreateAssetMenu(menuName = "VR Range/Game Mode Settings", fileName = "GameModeSettings")]
     public class GameModeSettings : ScriptableObject
@@ -37,6 +39,11 @@ namespace VRRange.Core
         public float[] distancePresets = { 5f, 10f, 15f, 25f };
         public float defaultDistance = 10f;
 
+        [Header("Target speed (0.5.0): multiplies the difficulty's motion speed; pop-ups show and hide faster")]
+        public float[] speedPresets = { 0.5f, 1f, 1.6f, 2.4f };
+        public string[] speedNames = { "Slow", "Normal", "Fast", "Extreme" };
+        public int defaultSpeedIndex = 1;
+
         [Header("Difficulty")]
         public DifficultyProfile[] profiles =
         {
@@ -51,6 +58,10 @@ namespace VRRange.Core
                 foreach (var p in profiles) if (p != null && p.difficulty == d) return p;
             return new DifficultyProfile { difficulty = d };
         }
+
+        public float SpeedMultiplier(int index) => speedPresets != null && speedPresets.Length > 0 ? speedPresets[Mathf.Clamp(index, 0, speedPresets.Length - 1)] : 1f;
+        public string SpeedName(int index) => speedNames != null && speedNames.Length > 0 ? speedNames[Mathf.Clamp(index, 0, speedNames.Length - 1)] : "Normal";
+        public int SpeedCount => speedPresets != null ? speedPresets.Length : 0;
 
         public float ClampDistance(float d)
         {

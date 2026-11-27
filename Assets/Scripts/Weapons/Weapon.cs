@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using VRRange.Audio;
@@ -13,12 +14,15 @@ using VRRange.Scoring;
 namespace VRRange.Weapons
 {
     /// <summary>
-    /// Grabbable weapon driven by XR Interaction Toolkit events. Trigger (XRI "Activate") fires, A/X reloads,
+    /// Grabbable weapon driven by XR Interaction Toolkit events. Trigger (XRI "Activate") fires, A/X drops the magazine,
     /// B/Y toggles fire mode where supported, or cycles the bolt on a bolt-action rifle. Recoil is purely visual on the weapon model plus controller haptics.
+    /// 0.5.0: reloads are manual. A fresh magazine (from a pouch / tray, see <see cref="MagazineDispenser"/>) is pushed into the
+    /// magwell by hand; the bolt action takes a stripper clip pushed into the action from above. Heavy weapons fired one-handed
+    /// for too long are wrenched out of the hand (<see cref="WeaponDefinition.oneHandWrenchSeconds"/>).
     /// Missing references degrade gracefully (the weapon still fires, just without that effect).
     /// </summary>
     [RequireComponent(typeof(XRGrabInteractable))]
-    public class Weapon : MonoBehaviour
+    public class Weapon : MonoBehaviour, IXRSelectFilter
     {
         [SerializeField] WeaponDefinition m_Definition;
         [SerializeField] Transform m_Muzzle;
@@ -30,20 +34,36 @@ namespace VRRange.Weapons
         [SerializeField] WeaponGripAnchor m_PrimaryAnchor;
         [SerializeField] WeaponGripAnchor m_SupportAnchor;
         [SerializeField] Transform m_EjectionPort;
+        [Tooltip("Where a magazine's feed end goes in (top of the magazine well / the open action for a stripper clip).")]
+        [SerializeField] Transform m_MagWell;
+        [SerializeField] Magazine m_MagazinePrefab;
+        [Tooltip("How close (metres) a held magazine's feed end must come to the magwell to seat.")]
+        [SerializeField, Range(0.02f, 0.15f)] float m_InsertRadius = 0.065f;
 
         XRGrabInteractable m_Grab;
         FireMode m_FireMode = FireMode.Semi;
         int m_Rounds;
-        bool m_TriggerHeld, m_Reloading, m_Warned;
+        bool m_TriggerHeld, m_Warned;
+        bool m_HasMagazine = true;
         bool m_BoltNeedsCycle, m_CyclingBolt; // bolt action: a fired case sits in the chamber until the bolt is worked
         float m_NextFireTime;
-        Coroutine m_ReloadRoutine;
         XRBaseInputInteractor m_LastPrimary;
+        // one-handed firing string (heavy weapons are wrenched out of the hand when it lasts too long)
+        float m_StreakStart = -1f, m_StreakLast = -10f, m_NoRegrabUntil;
+        bool m_WrenchPending;
+
+        /// <summary>The weapon most recently picked up by a hand (the magazine pouches fall back to it).</summary>
+        public static Weapon LastHeld { get; private set; }
+        /// <summary>Raised when any weapon is wrenched out of a hand (HUD / tablet hint).</summary>
+        public static event Action<Weapon> AnyWrenched;
 
         public event Action<Weapon> Fired;
         public event Action<Weapon> DryFired;
         public event Action<Weapon, int, int> AmmoChanged;      // weapon, rounds, magazineSize
-        public event Action<Weapon, bool> ReloadStateChanged;  // weapon, isReloading
+        /// <summary>A magazine went in (true) or was dropped out (false).</summary>
+        public event Action<Weapon, bool> MagazineChanged;
+        /// <summary>The weapon was wrenched out of a one-handed grip by its recoil.</summary>
+        public event Action<Weapon> Wrenched;
         public event Action<Weapon, FireMode> FireModeChanged;
         /// <summary>Bolt action: raised when a bolt cycle completes (case ejected, next round chambered).</summary>
         public event Action<Weapon> BoltCycled;
@@ -55,7 +75,19 @@ namespace VRRange.Weapons
         public Transform Muzzle => m_Muzzle != null ? m_Muzzle : transform;
         public int Rounds => m_Rounds;
         public int MagazineSize => m_Definition != null ? m_Definition.magazineSize : 0;
-        public bool IsReloading => m_Reloading;
+        /// <summary>Kept for the HUD and older callers: manual reloads have no timed state, so this is always false.</summary>
+        public bool IsReloading => false;
+        /// <summary>A box magazine is in the weapon (always true for a stripper-clip weapon: its magazine is fixed).</summary>
+        public bool HasMagazine => !UsesDetachableMagazine || m_HasMagazine;
+        public bool UsesDetachableMagazine => m_Definition != null && m_Definition.reloadStyle == ReloadStyle.DetachableMagazine;
+        public bool UsesStripperClip => m_Definition != null && m_Definition.reloadStyle == ReloadStyle.StripperClip;
+        public Transform MagWell => m_MagWell;
+        public Magazine MagazinePrefab => m_MagazinePrefab;
+        /// <summary>Seconds of the current one-handed firing string (0 when none / two-handed).</summary>
+        public float OneHandedFiringSeconds => m_StreakStart < 0f || Time.time - m_StreakLast > StreakGap ? 0f : m_StreakLast - m_StreakStart;
+        float StreakGap => m_Definition == null ? 0.45f : m_Definition.oneHandStreakGapSeconds + (IsBoltAction ? m_Definition.boltCycleSeconds : 0f);
+        /// <summary>True while a wrenched-away weapon refuses to be grabbed again by a hand.</summary>
+        public bool IsRegrabBlocked => Time.time < m_NoRegrabUntil;
         public bool IsHeld => m_Grab != null && m_Grab.isSelected && PrimaryHandInteractor != null;
         public FireMode CurrentFireMode => m_FireMode;
         public bool IsBoltAction => m_Definition != null && m_Definition.boltAction;
@@ -93,6 +125,15 @@ namespace VRRange.Weapons
         }
 
         public void SetEjectionPort(Transform port) { m_EjectionPort = port; }
+        public void SetMagazine(Transform magWell, Magazine prefab) { m_MagWell = magWell; m_MagazinePrefab = prefab; }
+
+        /// <summary>True when the given interactor is one of the hands holding this weapon.</summary>
+        public bool IsHeldBy(IXRInteractor interactor)
+        {
+            if (m_Grab == null || interactor == null) return false;
+            foreach (var i in m_Grab.interactorsSelecting) if (ReferenceEquals(i, interactor)) return true;
+            return false;
+        }
 
         /// <summary>Grip anchor for a hand interactor: the first hand gets the primary grip, the second the support grip.</summary>
         public WeaponGripAnchor GetGripAnchorFor(IXRInteractor interactor)
@@ -127,24 +168,32 @@ namespace VRRange.Weapons
             m_Grab.deactivated.AddListener(OnDeactivated);
             m_Grab.selectExited.AddListener(OnSelectExited);
             m_Grab.selectEntered.AddListener(OnSelectEntered);
+            m_Grab.selectFilters.Add(this);
         }
 
         void OnDisable()
         {
             if (m_Grab == null) return;
+            m_Grab.selectFilters.Remove(this);
             m_Grab.activated.RemoveListener(OnActivated);
             m_Grab.deactivated.RemoveListener(OnDeactivated);
             m_Grab.selectExited.RemoveListener(OnSelectExited);
             m_Grab.selectEntered.RemoveListener(OnSelectEntered);
             m_TriggerHeld = false;
             m_CyclingBolt = false; // coroutines stop with the component; a half-done cycle is simply repeated
+            m_WrenchPending = false;
         }
+
+        // ---- IXRSelectFilter: a weapon that was just wrenched out of a hand cannot be caught again at once ----
+        public bool canProcess => isActiveAndEnabled;
+        public bool Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable) => !(interactor is XRBaseInputInteractor) || Time.time >= m_NoRegrabUntil;
 
         void OnSelectEntered(SelectEnterEventArgs args)
         {
             m_LastPrimary = PrimaryHandInteractor;
             if (args.interactorObject is XRBaseInputInteractor)
             {
+                LastHeld = this;
                 AmmoChanged?.Invoke(this, m_Rounds, MagazineSize);
                 GripChanged?.Invoke(this);
                 SendHaptics(0.25f, 0.04f);
@@ -157,6 +206,7 @@ namespace VRRange.Weapons
             if (PrimaryHandInteractor == null || ReferenceEquals(args.interactorObject, m_LastPrimary)) { m_TriggerHeld = false; m_Animator?.SetTriggerPulled(false); }
             m_LastPrimary = PrimaryHandInteractor;
             if (args.interactorObject is XRBaseInputInteractor) GripChanged?.Invoke(this);
+            if (HandCount != 1) m_StreakStart = -1f; // the one-handed string ends when the grip changes
         }
 
         void OnActivated(ActivateEventArgs args)
@@ -179,10 +229,12 @@ namespace VRRange.Weapons
         void Update()
         {
             if (m_Definition == null) return;
+            if (CanAcceptMagazine) TrySeatHeldMagazine();
             var hand = PrimaryHandInteractor;
             if (hand == null) { m_TriggerHeld = false; return; }
 
             if (m_TriggerHeld && m_FireMode == FireMode.Auto) TryFire();
+            if (m_WrenchPending) { m_WrenchPending = false; WrenchFromHand(); return; }
 
             var handedness = hand.handedness;
             if (WeaponInput.ReloadPressedThisFrame(handedness)) StartReload();
@@ -191,7 +243,7 @@ namespace VRRange.Weapons
 
         public bool TryFire()
         {
-            if (m_Definition == null || m_Reloading) return false;
+            if (m_Definition == null) return false;
             if (Time.time < m_NextFireTime) return false;
             if (IsBoltAction && (m_BoltNeedsCycle || m_CyclingBolt))
             {
@@ -228,6 +280,7 @@ namespace VRRange.Weapons
             else if (!m_Warned) { m_Warned = true; Debug.LogWarning("[VRRange] No ProjectilePool in scene; shots are counted but nothing flies.", this); }
 
             ScoreManager.NotifyShot();
+            TrackOneHandedFire();
 
             if (m_Handling != null)
             {
@@ -240,6 +293,8 @@ namespace VRRange.Weapons
             if (m_MuzzleLight != null && isActiveAndEnabled) StartCoroutine(FlashLight());
             PlayClip(m_Definition.fireClip, m_Definition.fireVolume, 0.06f);
             float gripScale = m_Handling != null ? Mathf.Lerp(1.15f, 0.85f, m_Handling.TwoHandBlend) : 1f; // unsupported shots kick the hand harder
+            // a heavy weapon fired one-handed shakes the hand harder the longer the string lasts: the warning before it is wrenched away
+            if (m_Definition.oneHandWrenchSeconds > 0f && HandCount == 1) gripScale *= 1f + Mathf.Clamp01(OneHandedFiringSeconds / m_Definition.oneHandWrenchSeconds) * 0.6f;
             SendHaptics(m_Definition.hapticAmplitude * gripScale, m_Definition.hapticDuration);
             if (IsBoltAction) m_BoltNeedsCycle = true; // the case stays in the chamber until the bolt is worked
             else
@@ -266,7 +321,7 @@ namespace VRRange.Weapons
         /// </summary>
         public bool CycleBolt()
         {
-            if (!IsBoltAction || m_Reloading || m_CyclingBolt || !isActiveAndEnabled) return false;
+            if (!IsBoltAction || m_CyclingBolt || !isActiveAndEnabled) return false;
             StartCoroutine(BoltRoutine());
             return true;
         }
@@ -303,39 +358,148 @@ namespace VRRange.Weapons
             m_MuzzleLight.enabled = false;
         }
 
-        public void StartReload()
+        /// <summary>
+        /// A / X. 0.5.0 manual reload: a box-magazine weapon drops its magazine (with whatever rounds are left in it); the next
+        /// one is pushed in by hand. A stripper-clip weapon has a fixed magazine: nothing drops, a clip is pushed in from above.
+        /// </summary>
+        public void StartReload() => EjectMagazine();
+
+        /// <summary>Drops the magazine out of the weapon. Returns the loose magazine (null when there was none to drop).</summary>
+        public Magazine EjectMagazine()
         {
-            if (m_Definition == null || m_Reloading || m_CyclingBolt || (m_Rounds >= m_Definition.magazineSize && !m_BoltNeedsCycle)) return;
-            m_ReloadRoutine = StartCoroutine(ReloadRoutine());
+            if (m_Definition == null || !UsesDetachableMagazine || !m_HasMagazine) return null;
+            int left = m_Rounds;
+            m_HasMagazine = false; m_Rounds = 0;
+            m_Animator?.SetMagazinePresent(false);
+            Magazine loose = null;
+            if (m_MagazinePrefab != null)
+            {
+                var well = m_MagWell != null ? m_MagWell : transform;
+                loose = SpawnMagazine(well.position, well.rotation, left);
+                // it starts inside the gun's own collider: never let physics shove it out sideways
+                foreach (var mc in loose.GetComponentsInChildren<Collider>()) foreach (var wc in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(mc, wc, true);
+                var body = loose.GetComponent<Rigidbody>();
+                if (body != null) { body.isKinematic = false; body.linearVelocity = -well.up * 0.6f; }
+            }
+            PlayClip(m_Definition.reloadStartClip, 0.8f, 0.03f);
+            SendHaptics(0.3f, 0.05f);
+            MagazineChanged?.Invoke(this, false);
+            AmmoChanged?.Invoke(this, m_Rounds, MagazineSize);
+            return loose;
         }
 
-        IEnumerator ReloadRoutine()
+        /// <summary>A loose magazine / clip for this weapon at the given pose (feed end at the position).</summary>
+        public Magazine SpawnMagazine(Vector3 position, Quaternion rotation, int rounds)
         {
-            m_Reloading = true;
-            ReloadStateChanged?.Invoke(this, true);
-            PlayClip(m_Definition.reloadStartClip, 0.8f, 0.03f);
-            m_Animator?.PlayReload(m_Definition.reloadSeconds);
-            SendHaptics(0.3f, 0.05f);
-            PoseFreeHandForReload();
-            yield return new WaitForSeconds(m_Definition.reloadSeconds);
-            m_Rounds = m_Definition.magazineSize;
-            m_Animator?.SetSlideLocked(false);
-            PlayClip(m_Definition.reloadEndClip, 0.8f, 0.03f);
-            if (IsBoltAction)
+            if (m_MagazinePrefab == null) return null;
+            var m = Instantiate(m_MagazinePrefab, position, rotation);
+            m.name = m_MagazinePrefab.name;
+            m.SetRounds(rounds);
+            return m;
+        }
+
+        /// <summary>Box magazine: the magwell is empty. Stripper clip: the fixed magazine has room.</summary>
+        public bool CanAcceptMagazine => m_Definition != null && (UsesDetachableMagazine ? !m_HasMagazine : UsesStripperClip && m_Rounds < MagazineSize);
+
+        /// <summary>A hand-held magazine for this weapon whose feed end is at the magwell (and pointing the right way) seats itself.</summary>
+        void TrySeatHeldMagazine()
+        {
+            if (m_MagWell == null || Magazine.Active.Count == 0) return;
+            var list = Magazine.Active;
+            for (int i = 0; i < list.Count; i++)
             {
-                // the reload ends by working the bolt: a fired case still in the chamber is ejected, a fresh round chambered
-                m_Animator?.PlayBoltCycle(m_Definition.boltCycleSeconds);
-                PlayClip(m_Definition.slideRackClip, 0.7f, 0.04f);
-                yield return new WaitForSeconds(m_Definition.boltCycleSeconds * 0.45f);
-                if (m_BoltNeedsCycle) EjectCase(0.7f);
-                m_BoltNeedsCycle = false;
-                yield return new WaitForSeconds(m_Definition.boltCycleSeconds * 0.55f);
+                var m = list[i];
+                if (m == null || m.IsConsumed || !m.IsHeld || m.WeaponId != m_Definition.weaponId) continue;
+                if ((m.InsertPoint.position - m_MagWell.position).sqrMagnitude > m_InsertRadius * m_InsertRadius) continue;
+                if (Vector3.Dot(m.InsertPoint.up, m_MagWell.up) < 0.45f) continue; // feed end first, roughly upright to the gun
+                InsertMagazine(m);
+                return;
             }
-            else if (m_Definition.slideRackClip != null) { yield return new WaitForSeconds(0.12f); PlayClip(m_Definition.slideRackClip, 0.7f, 0.04f); m_Animator?.PlayFire(0f, 0f, 0f, 12f, m_Definition.slideTravel); }
-            SendHaptics(0.4f, 0.06f);
-            m_Reloading = false;
-            ReloadStateChanged?.Invoke(this, false);
+        }
+
+        /// <summary>
+        /// Seats a magazine: a box magazine replaces the (empty) magwell, a stripper clip tops the fixed magazine up. A slide /
+        /// bolt locked back on an empty gun runs forward and chambers. Returns false when the magazine does not fit this weapon.
+        /// </summary>
+        public bool InsertMagazine(Magazine m)
+        {
+            if (m == null || m_Definition == null || m.IsConsumed || m.WeaponId != m_Definition.weaponId || !CanAcceptMagazine) return false;
+            var free = m.HandHolding;
+            if (UsesDetachableMagazine)
+            {
+                m_HasMagazine = true; m_Rounds = m.Rounds;
+                m.Consume();
+                m_Animator?.SetMagazinePresent(true);
+                m_Animator?.PlayMagazineSeat();
+            }
+            else
+            {
+                int room = MagazineSize - m_Rounds, take = Mathf.Min(room, m.Rounds);
+                m_Rounds += take;
+                if (m.Rounds - take <= 0) m.Consume(); else m.SetRounds(m.Rounds - take);
+            }
+            PlayClip(m_Definition.reloadEndClip, 0.85f, 0.03f);
+            SendHaptics(0.45f, 0.05f);
+            if (free != null) free.SendHapticImpulse(0.45f, 0.05f);
+            if (m_Rounds > 0 && !IsBoltAction && isActiveAndEnabled) StartCoroutine(ReleaseSlide());
+            MagazineChanged?.Invoke(this, true);
             AmmoChanged?.Invoke(this, m_Rounds, MagazineSize);
+            return true;
+        }
+
+        IEnumerator ReleaseSlide()
+        {
+            yield return new WaitForSeconds(0.12f);
+            m_Animator?.SetSlideLocked(false);
+            PlayClip(m_Definition.slideRackClip, 0.6f, 0.04f);
+        }
+
+        // ---- one-handed control: heavy weapons are wrenched out of a hand that fires them alone for too long ----
+        void TrackOneHandedFire()
+        {
+            float limit = m_Definition.oneHandWrenchSeconds;
+            if (limit <= 0f) return;
+            if (HandCount != 1) { m_StreakStart = -1f; return; }
+            if (m_StreakStart < 0f || Time.time - m_StreakLast > StreakGap) m_StreakStart = Time.time;
+            m_StreakLast = Time.time;
+            if (Time.time - m_StreakStart >= limit) m_WrenchPending = true; // released after this shot's events, in Update
+        }
+
+        /// <summary>The recoil tears the weapon out of its single hand: it lets go, flips muzzle-up and drops beside the shooter.</summary>
+        public void WrenchFromHand()
+        {
+            var hand = PrimaryHandInteractor;
+            if (hand == null || m_Grab == null) return;
+            m_StreakStart = -1f; m_TriggerHeld = false; m_Animator?.SetTriggerPulled(false);
+            m_NoRegrabUntil = Time.time + (m_Definition != null ? m_Definition.wrenchRegrabDelaySeconds : 0.9f);
+            bool leftHand = hand.handedness == InteractorHandedness.Left;
+            hand.SendHapticImpulse(1f, 0.3f);
+            var mgr = m_Grab.interactionManager;
+            // XRI would set the hand's own (near zero) velocity on detach after our fling: the fling owns this release
+            bool throwWas = m_Grab.throwOnDetach; m_Grab.throwOnDetach = false;
+            if (mgr != null) mgr.SelectExit((IXRSelectInteractor)hand, (IXRSelectInteractable)m_Grab);
+            m_RestoreThrow = throwWas;
+            PlayClip(m_Definition != null ? m_Definition.dryFireClip : null, 1f, 0.1f);
+            Debug.Log($"[VRRange] {DisplayName} wrenched out of the {(leftHand ? "left" : "right")} hand after a one-handed string");
+            if (isActiveAndEnabled) StartCoroutine(Fling(leftHand));
+            Wrenched?.Invoke(this);
+            AnyWrenched?.Invoke(this);
+        }
+
+        bool m_RestoreThrow = true;
+
+        IEnumerator Fling(bool leftHand)
+        {
+            var body = GetComponent<Rigidbody>();
+            // XRI restores the body at select-exit and runs its Detach (throw) in its late-update phase: let that pass first
+            yield return null;
+            for (int i = 0; i < 10 && body != null && body.isKinematic; i++) yield return new WaitForFixedUpdate();
+            if (m_Grab != null) m_Grab.throwOnDetach = m_RestoreThrow;
+            if (body == null || body.isKinematic || (m_Grab != null && m_Grab.isSelected)) yield break;
+            var outward = leftHand ? -transform.right : transform.right;
+            outward = Vector3.ProjectOnPlane(outward, Vector3.up).normalized;
+            body.linearVelocity = body.linearVelocity * 0.25f + Vector3.up * 2.3f + outward * 1.1f + Muzzle.forward * 0.3f;
+            body.angularVelocity = transform.TransformDirection(new Vector3(-10f, UnityEngine.Random.Range(-3f, 3f), (leftHand ? 1f : -1f) * UnityEngine.Random.Range(2f, 5f)));
         }
 
         public void ToggleFireMode()
@@ -349,11 +513,11 @@ namespace VRRange.Weapons
             FireModeChanged?.Invoke(this, m_FireMode);
         }
 
-        /// <summary>Refill without animation (used by mode restarts).</summary>
+        /// <summary>Refill without animation (used by mode restarts): a full magazine back in the gun.</summary>
         public void RefillInstant()
         {
-            if (m_ReloadRoutine != null) { StopCoroutine(m_ReloadRoutine); m_ReloadRoutine = null; }
-            m_Reloading = false;
+            m_HasMagazine = true;
+            m_Animator?.SetMagazinePresent(true);
             m_Rounds = MagazineSize;
             m_BoltNeedsCycle = false;
             if (m_CyclingBolt) { StopAllCoroutines(); m_CyclingBolt = false; }
@@ -361,23 +525,6 @@ namespace VRRange.Weapons
             m_Animator?.ResetBolt();
             AmmoChanged?.Invoke(this, m_Rounds, MagazineSize);
         }
-
-        /// <summary>The hand that is not holding this weapon mimes grabbing the magazine during a reload.</summary>
-        void PoseFreeHandForReload()
-        {
-            var primary = PrimaryHandInteractor;
-            if (primary == null) return;
-            bool primaryIsLeft = primary.handedness == InteractorHandedness.Left;
-            foreach (var hand in FindObjectsByType<HandPresence>(FindObjectsSortMode.None))
-            {
-                if (hand.IsLeft == primaryIsLeft || hand.HeldWeapon != null) continue;
-                hand.OverridePose(null, 0f); // clear any stale override
-                hand.OverridePose(ReloadPinchPose, m_Definition.reloadSeconds * 0.9f);
-            }
-        }
-
-        static HandPose s_ReloadPinch;
-        static HandPose ReloadPinchPose => s_ReloadPinch != null ? s_ReloadPinch : (s_ReloadPinch = HandPose.Create("ReloadPinch", 0.55f, 0.6f, 0.75f, 0.85f, 0.9f, 0.2f, false));
 
         void PlayClip(AudioClip clip, float volume, float pitchJitter)
         {

@@ -5,6 +5,9 @@ namespace VRRange.Core
     // new classes are appended so serialized assets keep their values
     public enum WeaponClass { Pistol, Rifle, SubmachineGun, AssaultRifle, SniperRifle }
 
+    /// <summary>How the weapon is reloaded by hand (0.5.0): a detachable box magazine pushed into the magwell, or a stripper clip pushed into the open action (bolt action).</summary>
+    public enum ReloadStyle { DetachableMagazine, StripperClip }
+
     [System.Flags]
     public enum FireMode { None = 0, Semi = 1, Auto = 2 }
 
@@ -35,7 +38,10 @@ namespace VRRange.Core
         [Tooltip("Shots per minute in automatic / repeated fire.")]
         [Range(60, 1500)] public float roundsPerMinute = 300f;
         [Range(1, 100)] public int magazineSize = 12;
+        [Tooltip("Legacy automatic reload time (seconds). 0.5.0 reloads are manual: eject with A / X, push a fresh magazine / clip in by hand.")]
         [Range(0.3f, 6f)] public float reloadSeconds = 1.6f;
+        [Tooltip("Manual reload style: detachable magazine (A / X drops it, a new one is pushed into the magwell) or stripper clip (pushed into the action from above).")]
+        public ReloadStyle reloadStyle = ReloadStyle.DetachableMagazine;
         [Tooltip("Projectile speed in metres per second (real values: 9x19 mm pistol ~360, 5.56 mm carbine ~885, 9 mm SMG ~350).")]
         [Range(20f, 1200f)] public float muzzleVelocity = 360f;
         [Tooltip("Random cone half-angle in degrees applied per shot.")]
@@ -94,6 +100,14 @@ namespace VRRange.Core
         [Range(5f, 60f)] public float maxRecoilPitchDegrees = 30f;
         [Tooltip("Maximum accumulated recoil yaw (degrees): the random horizontal walk during auto fire is clamped to this.")]
         [Range(2f, 30f)] public float maxRecoilYawDegrees = 14f;
+
+        [Header("One-handed control (0.5.0)")]
+        [Tooltip("Heavy weapons: firing one-handed for this long (seconds of continuous shooting) wrenches the weapon out of the hand. 0 = never.")]
+        [Range(0f, 10f)] public float oneHandWrenchSeconds = 0f;
+        [Tooltip("Shots closer together than this count as one continuous one-handed string (bolt actions need the bolt time on top).")]
+        [Range(0.1f, 3f)] public float oneHandStreakGapSeconds = 0.45f;
+        [Tooltip("Seconds the wrenched-away weapon cannot be grabbed again (it is flying / falling).")]
+        [Range(0.2f, 3f)] public float wrenchRegrabDelaySeconds = 0.9f;
 
         [Header("Haptics")]
         [Range(0f, 1f)] public float hapticAmplitude = 0.7f;

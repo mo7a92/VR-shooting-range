@@ -1999,6 +1999,7 @@ Transform:
   - {fileID: 309715002016105236}
   - {fileID: 5426095236217694638}
   - {fileID: 483263659563745373}
+  - {fileID: 4591485628462612728}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &4212549803252861968
@@ -2334,6 +2335,9 @@ MonoBehaviour:
   m_PrimaryAnchor: {fileID: 5067247057447398970}
   m_SupportAnchor: {fileID: 8480749861810643693}
   m_EjectionPort: {fileID: 5426095236217694638}
+  m_MagWell: {fileID: 4591485628462612728}
+  m_MagazinePrefab: {fileID: 3168155938148625370, guid: d0f509f02e3a7614d99571529d87613b, type: 3}
+  m_InsertRadius: 0.065
 --- !u!114 &8507506675820993380
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2742,6 +2746,37 @@ Transform:
   m_Children:
   - {fileID: 8319134287692029852}
   m_Father: {fileID: 1729421003230478091}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7468998469898073035
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4591485628462612728}
+  m_Layer: 0
+  m_Name: MagWell
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4591485628462612728
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7468998469898073035}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.012, y: 0.055, z: -0.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4607979706052238188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7610000518170472315
 GameObject:

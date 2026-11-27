@@ -22,6 +22,17 @@ MonoBehaviour:
   - 15
   - 25
   defaultDistance: 10
+  speedPresets:
+  - 0.5
+  - 1
+  - 1.6
+  - 2.4
+  speedNames:
+  - Slow
+  - Normal
+  - Fast
+  - Extreme
+  defaultSpeedIndex: 1
   profiles:
   - difficulty: 0
     moveSpeed: 0.6

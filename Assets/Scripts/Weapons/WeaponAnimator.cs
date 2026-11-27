@@ -94,6 +94,33 @@ namespace VRRange.Weapons
         public void SetSlideLocked(bool locked) { m_SlideLocked = locked; }
         public void SetTriggerPulled(bool pulled) { m_TriggerPulled = pulled; }
 
+        /// <summary>0.5.0: the magazine part is shown only while a magazine is in the weapon (a dropped one becomes a loose object).</summary>
+        public void SetMagazinePresent(bool present)
+        {
+            if (m_Magazine == null) return;
+            StopAllCoroutines();
+            m_MagProgress = 1f;
+            m_Magazine.gameObject.SetActive(present);
+        }
+
+        /// <summary>A magazine was pushed in: the part slides the last few centimetres home.</summary>
+        public void PlayMagazineSeat()
+        {
+            if (m_Magazine == null || !isActiveAndEnabled) return;
+            StopAllCoroutines();
+            StartCoroutine(SeatRoutine());
+        }
+
+        System.Collections.IEnumerator SeatRoutine()
+        {
+            float t = 0f; const float dur = 0.09f;
+            while (t < dur) { t += Time.deltaTime; m_MagProgress = Mathf.Lerp(0.6f, 1f, Mathf.Clamp01(t / dur)); yield return null; }
+            m_MagProgress = 1f;
+        }
+
+        public bool MagazinePresent => m_Magazine == null || m_Magazine.gameObject.activeSelf;
+        public Transform MagazinePart => m_Magazine;
+
         public void PlayReload(float duration)
         {
             if (m_Magazine == null) return;

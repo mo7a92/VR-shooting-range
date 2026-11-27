@@ -88,14 +88,14 @@ namespace VRRange.Tests
             yield return XrTestRig.WaitUntil(() => XrTestRig.ActiveProjectiles() == 0, 6f, "projectiles");
             int objects1 = Count<Transform>();
             Assert.LessOrEqual(objects1 - objects0, 120, $"scene object count grew by {objects1 - objects0} (pool growth only is expected)");
-            // full reload cycles on the pistol (timed path)
+            // full manual reload cycles on the pistol: drop the magazine, push a fresh one in
             var pistol = XrTestRig.Find(WeaponClass.Pistol);
             yield return XrTestRig.Grab(hand, pistol);
             for (int i = 0; i < 4; i++)
             {
-                pistol.TryFire(); yield return null; pistol.StartReload();
-                yield return XrTestRig.WaitSeconds(pistol.Definition.reloadSeconds + 0.35f);
-                Assert.IsFalse(pistol.IsReloading, $"reload {i} finished"); Assert.AreEqual(pistol.MagazineSize, pistol.Rounds);
+                pistol.TryFire(); yield return null; Assert.IsNotNull(pistol.EjectMagazine(), $"reload {i}: magazine out");
+                yield return XrTestRig.InsertByHand(support, pistol, pistol.SpawnMagazine(pistol.MagWell.position + Vector3.down * 0.3f, pistol.MagWell.rotation, pistol.MagazineSize));
+                Assert.IsTrue(pistol.HasMagazine, $"reload {i} seated"); Assert.AreEqual(pistol.MagazineSize, pistol.Rounds);
             }
         }
 

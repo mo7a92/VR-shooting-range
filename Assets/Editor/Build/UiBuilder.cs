@@ -9,7 +9,7 @@ using VRRange.UI;
 namespace VRRange.Editor
 {
     /// <summary>World-space VR menu, HUD, lane controls and results panels wired to <see cref="RangeUI"/>.</summary>
-    public static class UiBuilder
+    public static partial class UiBuilder
     {
         const float PixelsPerMetre = 500f; // canvas scale 0.002: a 500 px wide panel is 1 m
         static readonly Color PanelColor = new Color(0.05f, 0.06f, 0.075f, 0.86f);      // smoked glass

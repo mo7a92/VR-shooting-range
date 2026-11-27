@@ -54,6 +54,21 @@ namespace VRRange.Tests
             for (int i = 0; i < settleFrames; i++) yield return null;
         }
 
+        /// <summary>0.5.0 manual reload: a scripted hand grabs a magazine and pushes its feed end into the weapon's magwell.</summary>
+        public static IEnumerator InsertByHand(XRDirectInteractor hand, Weapon weapon, Magazine mag, int settleFrames = 3)
+        {
+            // start 15 cm below the magwell, then push up into it
+            var well = weapon.MagWell;
+            var grip = mag.Grab.attachTransform;
+            var gripLocal = grip != null ? mag.transform.InverseTransformPoint(grip.position) : Vector3.zero;
+            hand.transform.SetPositionAndRotation(well.position - well.up * 0.15f + well.rotation * gripLocal, well.rotation);
+            Manager.SelectEnter((IXRSelectInteractor)hand, (IXRSelectInteractable)mag.Grab);
+            for (int i = 0; i < 2; i++) yield return null;
+            Assert.IsTrue(mag == null || mag.IsHeld, "the hand holds the magazine");
+            hand.transform.SetPositionAndRotation(well.position + well.rotation * gripLocal, well.rotation);
+            for (int i = 0; i < settleFrames; i++) yield return null;
+        }
+
         public static void Release(XRDirectInteractor hand, Weapon weapon)
         {
             if (weapon.Grab.interactorsSelecting.Contains(hand)) Manager.SelectExit((IXRSelectInteractor)hand, (IXRSelectInteractable)weapon.Grab);

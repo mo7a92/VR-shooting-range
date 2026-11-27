@@ -14,7 +14,7 @@ using VRRange.Weapons;
 
 namespace VRRange.Tests
 {
-    /// <summary>Game-mode state machine (countdown, timers, completion, restart, personal bests, combo) and the VR menu/HUD/results UI driven through its buttons.</summary>
+    /// <summary>Game-mode state machine (countdown, timers, completion, restart, personal bests, combo) and the booth tablets / HUD driven through their buttons.</summary>
     public class GameModeAndUiTests
     {
         const string BestKeyPrefix = "VRRange.Best.";
@@ -32,30 +32,60 @@ namespace VRRange.Tests
         public IEnumerator TearDown() { Time.timeScale = m_TimeScale; yield return null; }
 
         static RangeUI Ui() => Object.FindFirstObjectByType<RangeUI>();
+        /// <summary>0.5.0: the booth tablets are the menus. The tablet in the centre booth (lane 3) is the default one used.</summary>
+        static RangeTablet Tab(int lane = 2) => RangeTablet.All.First(t => t.laneIndex == lane);
+        static void AllTablets(string when)
+        {
+            Assert.AreEqual(5, RangeTablet.All.Count, $"five tablets {when}");
+            foreach (var t in RangeTablet.All) Assert.IsTrue(t.isActiveAndEnabled && t.gameObject.activeInHierarchy, $"tablet {t.laneIndex + 1} visible {when}");
+            Assert.IsTrue(Ui().hudPanel.activeSelf, $"HUD visible {when}");
+        }
 
         [UnityTest]
-        public IEnumerator SceneStartsInFreePracticeWithMenuVisible()
+        public IEnumerator SceneStartsInFreePracticeWithTabletsOnTheirHomeScreens()
         {
             var gm = GameModeManager.Instance; var ui = Ui();
             Assert.AreEqual(GameMode.FreePractice, gm.CurrentMode); Assert.AreEqual(ModeState.Running, gm.State, "free practice runs immediately (untimed)");
-            Assert.IsTrue(ui.mainMenuPanel.activeSelf); Assert.IsTrue(ui.hudPanel.activeSelf); Assert.IsFalse(ui.resultsPanel.activeSelf);
-            Assert.IsTrue(ui.laneControlsPanel.activeSelf, "lane controls shown in free practice");
+            AllTablets("at start");
+            foreach (var t in RangeTablet.All) { Assert.AreEqual(TabletPage.Home, t.Page); Assert.IsTrue(t.pages[0].activeSelf); Assert.IsFalse(t.pages[1].activeSelf); }
             Assert.AreEqual("Free Practice", ui.modeLabel.text);
             Assert.IsTrue(ScoreManager.Instance.IsTiming);
             yield return null;
         }
 
         [UnityTest]
+        public IEnumerator TabletTilesNavigateAndHomeReturns()
+        {
+            var t = Tab();
+            string[] titles = { "FREE PRACTICE", "CHALLENGES", "RESULTS", "RADIO", "HOW TO PLAY" };
+            for (int i = 0; i < 5; i++)
+            {
+                t.homeTiles[i].onClick.Invoke(); yield return null;
+                Assert.AreEqual((TabletPage)(i + 1), t.Page);
+                for (int p = 0; p < t.pages.Length; p++) Assert.AreEqual(p == i + 1, t.pages[p].activeSelf, $"only page {i + 1} shown");
+                Assert.AreEqual(titles[i], t.titleLabel.text); Assert.IsTrue(t.homeButton.gameObject.activeSelf, "home button on sub pages");
+                t.homeButton.onClick.Invoke(); yield return null;
+                Assert.AreEqual(TabletPage.Home, t.Page); Assert.IsFalse(t.homeButton.gameObject.activeSelf);
+            }
+            Assert.AreEqual(TabletPage.Home, Tab(0).Page, "navigation is per tablet");
+            var lane = GameModeManager.Instance.Lanes[0]; lane.Target.OnProjectileHit(new HitInfo { point = lane.Target.Face.position, normal = -lane.Target.Face.forward });
+            Assert.AreEqual(1, lane.Target.HitsSinceReset);
+            t.homeTiles[5].onClick.Invoke(); yield return null;
+            Assert.AreEqual(0, lane.Target.HitsSinceReset, "the Reset Targets tile resets every lane");
+        }
+
+        [UnityTest]
         public IEnumerator AccuracyChallengeCountsDownThenRunsAndFinishesWithResults()
         {
-            var gm = GameModeManager.Instance; var ui = Ui();
+            var gm = GameModeManager.Instance; var ui = Ui(); var t = Tab();
             var seconds = new List<int>(); gm.CountdownSecond += s => seconds.Add(s);
             var states = new List<ModeState>(); gm.StateChanged += s => states.Add(s);
-            ui.accuracyButton.onClick.Invoke();
-            // 0.4.1 (owner): no menu ever disappears; the target controls lock while the challenge owns the targets
-            Assert.IsTrue(ui.mainMenuPanel.activeSelf, "the menu stays when a mode starts"); Assert.IsTrue(ui.laneControlsPanel.activeSelf, "the target controls stay during a challenge");
-            Assert.IsFalse(ui.distanceButtons[0].interactable, "distance locked during a challenge"); Assert.IsFalse(ui.resetTargetsButton.interactable);
-            Assert.IsTrue(ui.endChallengeButton.interactable, "End Challenge available while a challenge runs");
+            t.homeTiles[1].onClick.Invoke(); t.accuracyButton.onClick.Invoke();
+            AllTablets("when a challenge starts");
+            Assert.IsFalse(t.distanceButtons[0].interactable, "distance locked during a challenge"); Assert.IsFalse(t.resetTargetsButton.interactable);
+            Assert.IsFalse(Tab(4).targetTypeButtons[1].interactable, "every tablet locks the practice controls");
+            Assert.IsTrue(t.endChallengeButton.interactable, "End Challenge available while a challenge runs");
+            Assert.IsFalse(t.accuracyButton.interactable, "no second start while one runs");
             Assert.AreEqual(ModeState.Countdown, gm.State); Assert.IsFalse(ScoreManager.Instance.IsTiming, "timer paused during countdown");
             yield return null;
             StringAssert.StartsWith("Ready", ui.timerLabel.text);
@@ -63,6 +93,7 @@ namespace VRRange.Tests
             CollectionAssert.AreEqual(new[] { 3, 2, 1, 0 }, seconds.Distinct().ToArray(), "countdown announces 3, 2, 1, GO");
             Assert.IsTrue(ScoreManager.Instance.IsTiming);
             StringAssert.Contains($"/{gm.Settings.accuracyChallengeShots}", ui.shotsLabel.text, "HUD shows the shot limit");
+            Assert.IsTrue(gm.Lanes.All(l => l.Target.Type == TargetType.Bullseye), "challenges use the paper bullseye");
             ModeResult? result = null; gm.ModeFinished += r => result = r;
             for (int i = 0; i < gm.Settings.accuracyChallengeShots; i++) ScoreManager.Instance.RegisterShot();
             ScoreManager.Instance.RegisterHit(new HitResult { ringIndex = 0, ringName = "Bullseye", points = 10 });
@@ -72,11 +103,11 @@ namespace VRRange.Tests
             Assert.AreEqual(10, result.Value.stats.score); Assert.AreEqual(1, result.Value.stats.bullseyes);
             Assert.IsTrue(result.Value.isNewPersonalBest, "first result is a personal best");
             Assert.AreEqual(10, GameModeManager.PersonalBest(GameMode.AccuracyChallenge, gm.CurrentDifficulty));
-            Assert.IsTrue(ui.resultsPanel.activeSelf, "results panel shown"); Assert.IsTrue(ui.mainMenuPanel.activeSelf, "the menu stays beside the results"); Assert.IsTrue(ui.laneControlsPanel.activeSelf);
-            Assert.IsFalse(ui.endChallengeButton.interactable, "nothing to end once finished");
-            Assert.Greater(Vector3.Distance(ui.resultsPanel.transform.position, ui.mainMenuPanel.transform.position), 0.6f, "results have their own panel, not the menu's spot");
-            StringAssert.Contains("Accuracy Challenge complete", ui.resultsTitle.text);
-            StringAssert.Contains("Score: 10 / ", ui.resultsBody.text); StringAssert.Contains("NEW PERSONAL BEST", ui.resultsBody.text);
+            AllTablets("with the results");
+            foreach (var tab in RangeTablet.All) Assert.AreEqual(TabletPage.Results, tab.Page, $"tablet {tab.laneIndex + 1} shows the results");
+            Assert.IsFalse(t.endChallengeButton.interactable, "nothing to end once finished");
+            StringAssert.Contains("Accuracy Challenge complete", t.resultsTitle.text);
+            StringAssert.Contains($"10 / {gm.Settings.accuracyChallengeShots * 10}", t.resultsBody.text); StringAssert.Contains("NEW PERSONAL BEST", t.resultsBody.text);
             Assert.IsFalse(ScoreManager.Instance.IsTiming, "timer stops at the end");
             CollectionAssert.AreEqual(new[] { ModeState.Countdown, ModeState.Running, ModeState.Finishing, ModeState.Finished }, states, "state sequence: no second countdown/GO after the shot limit");
             Assert.AreEqual(4, seconds.Count, "countdown announcements happen exactly once per start (no replayed GO)");
@@ -86,12 +117,14 @@ namespace VRRange.Tests
         public IEnumerator MovingTargetChallengeEndsWhenTheTimerExpiresAndScoresWithMultiplier()
         {
             var gm = GameModeManager.Instance; var ui = Ui();
-            gm.SetDifficulty(Difficulty.Hard);
-            ui.movingButton.onClick.Invoke();
+            Tab().difficultyButtons[2].onClick.Invoke();
+            Assert.AreEqual(Difficulty.Hard, gm.CurrentDifficulty);
+            Tab(0).movingButton.onClick.Invoke();
             Time.timeScale = 20f; // 60 s challenge in ~3 s of wall time; the manager uses scaled time
             yield return XrTestRig.WaitUntil(() => gm.State == ModeState.Running, 10f, "countdown");
             Assert.That(gm.TimeRemaining, Is.InRange(gm.Settings.movingChallengeSeconds - 8f, gm.Settings.movingChallengeSeconds), "timer starts near the configured duration (large scaled frames allowed)");
             Assert.IsTrue(gm.Lanes.All(l => l.Motion.Motion == gm.Settings.movingChallengeMotion), "lanes use the challenge motion");
+            Assert.IsTrue(gm.Lanes.All(l => Mathf.Approximately(l.Motion.SpeedMultiplier, 1f)), "challenges run at the standard speed");
             ScoreManager.Instance.RegisterHit(new HitResult { ringIndex = 1, ringName = "Inner", points = 8 });
             float mult = gm.Settings.Profile(Difficulty.Hard).scoreMultiplier;
             Assert.AreEqual(Mathf.RoundToInt(8 * mult), ScoreManager.Instance.Stats.score, "hard multiplier applied");
@@ -101,13 +134,13 @@ namespace VRRange.Tests
             Time.timeScale = 1f;
             Assert.AreEqual(0f, gm.TimeRemaining);
             Assert.AreEqual(GameMode.MovingTargetChallenge, gm.LastResult.mode); Assert.AreEqual(Difficulty.Hard, gm.LastResult.difficulty);
-            Assert.IsTrue(ui.resultsPanel.activeSelf);
+            Assert.AreEqual(TabletPage.Results, Tab().Page);
         }
 
         [UnityTest]
         public IEnumerator RestartResetsScoreAmmoTargetsAndCombo()
         {
-            var gm = GameModeManager.Instance; var ui = Ui();
+            var gm = GameModeManager.Instance; var ui = Ui(); var t = Tab();
             var pistol = XrTestRig.Find(WeaponClass.Pistol);
             pistol.TryFire(); yield return null;
             Assert.Less(pistol.Rounds, pistol.MagazineSize);
@@ -117,13 +150,13 @@ namespace VRRange.Tests
             Assert.AreEqual(0, gm.Combo, "a miss resets the combo"); Assert.AreEqual(3, gm.BestCombo); Assert.AreEqual("", ui.comboLabel.text);
             var lane = gm.Lanes[0]; lane.Target.OnProjectileHit(new HitInfo { point = lane.Target.Face.position, normal = -lane.Target.Face.forward });
             Assert.AreEqual(1, lane.Target.HitsSinceReset);
-            ui.restartButton.onClick.Invoke(); yield return null;
+            t.restartButton.onClick.Invoke(); yield return null;
             Assert.AreEqual(0, ScoreManager.Instance.Stats.score); Assert.AreEqual(0, ScoreManager.Instance.Stats.shotsFired);
             Assert.AreEqual(pistol.MagazineSize, pistol.Rounds, "weapons refilled on restart");
             Assert.AreEqual(0, lane.Target.HitsSinceReset, "targets reset"); Assert.AreEqual(0, gm.Combo); Assert.AreEqual(0, gm.BestCombo);
-            Assert.IsTrue(ui.hudPanel.activeSelf); Assert.IsFalse(ui.resultsPanel.activeSelf);
-            ui.backToMenuButton.onClick.Invoke();
-            Assert.IsTrue(ui.mainMenuPanel.activeSelf);
+            Assert.IsTrue(ui.hudPanel.activeSelf);
+            t.resultsPracticeButton.onClick.Invoke(); yield return null;
+            Assert.AreEqual(GameMode.FreePractice, gm.CurrentMode); Assert.AreEqual(TabletPage.Practice, t.Page);
         }
 
         [UnityTest]
@@ -163,21 +196,33 @@ namespace VRRange.Tests
         }
 
         [UnityTest]
-        public IEnumerator DifficultyDistanceAndMotionButtonsUpdateStateAndLabels()
+        public IEnumerator PracticeButtonsSetTargetsDistanceMotionSpeedAndDifficultyOnEveryLane()
         {
-            var gm = GameModeManager.Instance; var ui = Ui();
-            ui.difficultyButtons[2].onClick.Invoke();
-            Assert.AreEqual(Difficulty.Hard, gm.CurrentDifficulty); StringAssert.Contains("Hard", ui.difficultyLabel.text);
-            ui.difficultyButtons[0].onClick.Invoke(); Assert.AreEqual(Difficulty.Easy, gm.CurrentDifficulty);
-            ui.distanceButtons[3].onClick.Invoke(); Assert.AreEqual(25f, gm.CurrentDistance); StringAssert.Contains("25 m", ui.laneStatusLabel.text);
-            ui.motionButtons[4].onClick.Invoke(); Assert.AreEqual(TargetMotion.PopUp, gm.CurrentMotion); StringAssert.Contains("PopUp", ui.laneStatusLabel.text);
+            var gm = GameModeManager.Instance; var t = Tab(); var other = Tab(4);
+            t.difficultyButtons[2].onClick.Invoke();
+            Assert.AreEqual(Difficulty.Hard, gm.CurrentDifficulty); StringAssert.Contains("Hard", t.bestLabel.text);
+            t.difficultyButtons[0].onClick.Invoke(); Assert.AreEqual(Difficulty.Easy, gm.CurrentDifficulty);
+            t.distanceButtons[3].onClick.Invoke(); Assert.AreEqual(25f, gm.CurrentDistance); StringAssert.Contains("25 m", t.practiceNote.text);
+            t.motionButtons[4].onClick.Invoke(); Assert.AreEqual(TargetMotion.PopUp, gm.CurrentMotion); StringAssert.Contains("Pop-up", t.practiceNote.text);
             Assert.IsTrue(gm.Lanes.All(l => l.Motion.Motion == TargetMotion.PopUp && Mathf.Approximately(l.CurrentDistance, 25f)));
-            ui.motionButtons[0].onClick.Invoke(); Assert.AreEqual(TargetMotion.Static, gm.CurrentMotion);
-            ui.resetTargetsButton.onClick.Invoke();
+            // 0.5.0: target speed and target type
+            t.speedButtons[3].onClick.Invoke();
+            Assert.AreEqual(3, gm.CurrentSpeedIndex); StringAssert.Contains("Extreme", t.practiceNote.text);
+            Assert.IsTrue(gm.Lanes.All(l => Mathf.Approximately(l.Motion.SpeedMultiplier, gm.Settings.speedPresets[3])), "every lane runs at the chosen speed");
+            t.targetTypeButtons[2].onClick.Invoke();
+            Assert.AreEqual(TargetType.Steel, gm.CurrentTargetType); StringAssert.Contains("Steel", t.practiceNote.text);
+            Assert.IsTrue(gm.Lanes.All(l => l.Target.Type == TargetType.Steel), "every lane shows the steel plate");
+            // the other tablets follow (highlights)
+            Assert.AreEqual(other.selectedColor, (other.targetTypeButtons[2].targetGraphic as UnityEngine.UI.Image).color, "another booth's tablet highlights the same choice");
+            Assert.AreEqual(other.normalColor, (other.targetTypeButtons[0].targetGraphic as UnityEngine.UI.Image).color);
+            t.motionButtons[0].onClick.Invoke(); Assert.AreEqual(TargetMotion.Static, gm.CurrentMotion);
+            t.resetTargetsButton.onClick.Invoke();
             yield return null;
-            // changing difficulty mid-run re-applies the lane profile
-            ui.motionButtons[1].onClick.Invoke(); ui.difficultyButtons[2].onClick.Invoke(); yield return null;
+            // changing difficulty mid-run re-applies the lane profile (and keeps the speed choice)
+            t.motionButtons[1].onClick.Invoke(); t.difficultyButtons[2].onClick.Invoke(); yield return null;
             Assert.AreEqual(Difficulty.Hard, gm.CurrentDifficulty);
+            Assert.AreEqual(gm.Settings.Profile(Difficulty.Hard).moveSpeed * gm.Settings.speedPresets[3], gm.Lanes[0].Motion.EffectiveSpeed, 1e-4f);
+            t.targetTypeButtons[0].onClick.Invoke(); t.speedButtons[1].onClick.Invoke();
         }
 
         [UnityTest]
@@ -193,38 +238,45 @@ namespace VRRange.Tests
             StringAssert.Contains($"{rifle.MagazineSize - 1}/{rifle.MagazineSize}", ui.ammoLabel.text);
             StringAssert.Contains("Shots 1", ui.shotsLabel.text);
             rifle.StartReload(); yield return null;
-            StringAssert.Contains("reloading", ui.ammoLabel.text);
+            StringAssert.Contains("no magazine", ui.ammoLabel.text);
             ScoreManager.Instance.RegisterHit(new HitResult { ringIndex = 0, ringName = "Bullseye", points = 10 });
             StringAssert.Contains("Bullseye  +10", ui.lastHitLabel.text); StringAssert.Contains("Score 10", ui.scoreLabel.text); StringAssert.Contains("Accuracy 100%", ui.accuracyLabel.text);
             ScoreManager.Instance.RegisterHit(new HitResult { ringIndex = -1, ringName = "Miss", points = 0 });
             Assert.AreEqual("Miss", ui.lastHitLabel.text);
+            yield return XrTestRig.WaitSeconds(0.3f);
+            StringAssert.Contains("no magazine", Tab().statusLabel.text, "the tablet status strip shows the held weapon's ammo");
         }
 
         [UnityTest]
         public IEnumerator UiIsWiredAndReadable()
         {
             var ui = Ui();
-            var buttons = new List<UnityEngine.UI.Button> { ui.freePracticeButton, ui.accuracyButton, ui.movingButton, ui.exitButton, ui.resetTargetsButton, ui.restartButton, ui.backToMenuButton };
-            buttons.AddRange(ui.difficultyButtons); buttons.AddRange(ui.distanceButtons); buttons.AddRange(ui.motionButtons);
-            foreach (var b in buttons) { Assert.IsNotNull(b, "button reference missing"); Assert.IsTrue(b.interactable); Assert.IsNotNull(b.GetComponentInChildren<TMP_Text>(), $"{b.name} has no label"); }
-            foreach (var t in new[] { ui.difficultyLabel, ui.laneStatusLabel, ui.modeLabel, ui.scoreLabel, ui.shotsLabel, ui.accuracyLabel, ui.timerLabel, ui.ammoLabel, ui.lastHitLabel, ui.comboLabel, ui.bestLabel, ui.resultsTitle, ui.resultsBody })
-                Assert.IsNotNull(t, "label reference missing");
-            // readability: world-space canvases with a sane scale and no text smaller than 16 px (0.032 m at the 0.002 canvas scale)
+            foreach (var t in new[] { ui.modeLabel, ui.scoreLabel, ui.shotsLabel, ui.accuracyLabel, ui.timerLabel, ui.ammoLabel, ui.lastHitLabel, ui.comboLabel })
+                Assert.IsNotNull(t, "HUD label reference missing");
             foreach (var canvas in ui.GetComponentsInChildren<Canvas>(true))
             {
                 Assert.AreEqual(RenderMode.WorldSpace, canvas.renderMode);
                 Assert.That(canvas.transform.lossyScale.x, Is.InRange(0.001f, 0.004f), $"{canvas.name} scale");
             }
-            foreach (var text in ui.GetComponentsInChildren<TMP_Text>(true))
+            foreach (var text in ui.GetComponentsInChildren<TMP_Text>(true)) { Assert.GreaterOrEqual(text.fontSize, 16f, $"{text.name} font too small for VR"); Assert.IsNotNull(text.font); }
+            Assert.Less(Vector3.Distance(ui.hudPanel.transform.position, new Vector3(0f, 1.5f, -1.4f)), 3.0f, "HUD within view of the spawn");
+            foreach (var tab in RangeTablet.All)
             {
-                Assert.GreaterOrEqual(text.fontSize, 16f, $"{text.name} font too small for VR");
-                Assert.IsNotNull(text.font, $"{text.name} has no font");
+                var buttons = new List<UnityEngine.UI.Button> { tab.homeButton, tab.resetTargetsButton, tab.practiceButton, tab.accuracyButton, tab.movingButton, tab.endChallengeButton, tab.restartButton, tab.resultsPracticeButton, tab.radioNextButton, tab.radioPowerButton, tab.volumeDownButton, tab.volumeUpButton };
+                buttons.AddRange(tab.homeTiles); buttons.AddRange(tab.targetTypeButtons); buttons.AddRange(tab.distanceButtons); buttons.AddRange(tab.motionButtons); buttons.AddRange(tab.speedButtons); buttons.AddRange(tab.difficultyButtons);
+                foreach (var b in buttons) { Assert.IsNotNull(b, $"tablet {tab.laneIndex + 1}: button reference missing"); Assert.IsNotNull(b.GetComponentInChildren<TMP_Text>(true), $"{b.name} has no label"); }
+                foreach (var l in new[] { tab.titleLabel, tab.laneLabel, tab.statusLabel, tab.toastLabel, tab.practiceNote, tab.bestLabel, tab.challengeNote, tab.resultsTitle, tab.resultsBody, tab.radioNowPlaying, tab.radioVolumeLabel })
+                    Assert.IsNotNull(l, $"tablet {tab.laneIndex + 1}: label missing");
+                var canvas = tab.GetComponentInChildren<Canvas>(true);
+                Assert.AreEqual(RenderMode.WorldSpace, canvas.renderMode);
+                Assert.IsNotNull(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>(), "the XR ray can press the tablet");
+                // physical text size: at least a 7 mm glyph box (the tablet is read from ~60 cm)
+                foreach (var text in tab.GetComponentsInChildren<TMP_Text>(true)) Assert.GreaterOrEqual(text.fontSize * canvas.transform.lossyScale.x, 0.007f, $"tablet text {text.name} too small");
+                // in the booth, within arm's reach of the shooter, facing them
+                var eye = new Vector3((tab.laneIndex - 2) * 1.6f, 1.6f, -0.4f);
+                Assert.Less(Vector3.Distance(tab.transform.position, eye), 0.95f, $"tablet {tab.laneIndex + 1} within reach");
+                Assert.Greater(Vector3.Dot(tab.transform.forward, (tab.transform.position - eye).normalized), 0.9f, $"tablet {tab.laneIndex + 1} faces the shooter");
             }
-            // interactable distance: every panel sits within 2.5 m of the spawn point so the rays reach it
-            var spawn = new Vector3(0f, 1.5f, -1.4f);
-            foreach (var panel in new[] { ui.mainMenuPanel, ui.laneControlsPanel, ui.hudPanel, ui.resultsPanel })
-                Assert.Less(Vector3.Distance(panel.transform.position, spawn), 3.0f, $"{panel.name} is too far from the player");
-            // the scene has a UI event system with the XRI input module
             Assert.IsNotNull(Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>());
             Assert.IsNotNull(Object.FindFirstObjectByType<UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule>(), "XRUIInputModule missing: VR rays could not click buttons");
             yield return null;
@@ -233,22 +285,22 @@ namespace VRRange.Tests
         [UnityTest]
         public IEnumerator EndChallengeStopsAChallengeAndNoMenuEverDisappears()
         {
-            // owner, headset round 4: starting a challenge hid the right menu, finishing hid the left one; both must stay
-            var gm = GameModeManager.Instance; var ui = Ui();
-            void AllMenus(string when) { Assert.IsTrue(ui.mainMenuPanel.activeSelf, $"main menu visible {when}"); Assert.IsTrue(ui.laneControlsPanel.activeSelf, $"target controls visible {when}"); Assert.IsTrue(ui.hudPanel.activeSelf, $"HUD visible {when}"); }
-            AllMenus("at start"); Assert.IsFalse(ui.endChallengeButton.interactable, "nothing to end in free practice");
-            ui.movingButton.onClick.Invoke(); yield return null;
-            AllMenus("in the countdown");
+            // owner, headset round 4: no menu may disappear. 0.5.0: the menus are the booth tablets
+            var gm = GameModeManager.Instance; var t = Tab(1);
+            AllTablets("at start"); Assert.IsFalse(t.endChallengeButton.interactable, "nothing to end in free practice");
+            t.movingButton.onClick.Invoke(); yield return null;
+            AllTablets("in the countdown");
             yield return XrTestRig.WaitUntil(() => gm.State == ModeState.Running, 6f, "countdown");
-            AllMenus("while the challenge runs"); Assert.IsTrue(ui.endChallengeButton.interactable);
-            StringAssert.Contains("targets set by the challenge", ui.laneStatusLabel.text);
-            ui.endChallengeButton.onClick.Invoke(); yield return null;
-            Assert.AreEqual(ModeState.Finished, gm.State, "End Challenge finishes it"); Assert.IsTrue(ui.resultsPanel.activeSelf, "results shown");
-            AllMenus("with the results open");
-            ui.backToMenuButton.onClick.Invoke(); yield return null;
-            Assert.IsFalse(ui.resultsPanel.activeSelf, "Close hides only the results"); AllMenus("after closing the results");
-            ui.freePracticeButton.onClick.Invoke(); yield return null;
-            AllMenus("back in free practice"); Assert.IsTrue(ui.distanceButtons[0].interactable, "target controls unlocked again");
+            AllTablets("while the challenge runs"); Assert.IsTrue(t.endChallengeButton.interactable);
+            StringAssert.Contains("sets the targets", Tab(3).practiceNote.text);
+            t.endChallengeButton.onClick.Invoke(); yield return null;
+            Assert.AreEqual(ModeState.Finished, gm.State, "End Challenge finishes it"); Assert.AreEqual(TabletPage.Results, t.Page, "results shown");
+            AllTablets("with the results open");
+            t.homeButton.onClick.Invoke(); yield return null;
+            Assert.AreEqual(TabletPage.Home, t.Page); AllTablets("after leaving the results");
+            t.homeTiles[0].onClick.Invoke(); t.practiceButton.onClick.Invoke(); yield return null;
+            Assert.AreEqual(GameMode.FreePractice, gm.CurrentMode);
+            AllTablets("back in free practice"); Assert.IsTrue(t.distanceButtons[0].interactable, "target controls unlocked again");
         }
 
         [UnityTest]

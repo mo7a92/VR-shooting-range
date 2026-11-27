@@ -31,7 +31,7 @@ namespace VRRange.Editor
                 // 9x19 mm service pistol (P38-style): ~360 m/s; semi-automatic only
                 w.supportedFireModes = FireMode.Semi; w.defaultFireMode = FireMode.Semi; w.roundsPerMinute = 360f;
                 w.magazineSize = 12; w.reloadSeconds = 1.5f; w.muzzleVelocity = 360f; w.spreadDegrees = 0.35f; w.gravityMultiplier = 1f;
-                w.kickBackMetres = 0.045f; w.kickUpDegrees = 9f; w.kickSideDegrees = 1.0f; w.recoverySpeed = 14f; w.slideTravel = 0.03f;
+                w.kickBackMetres = 0.05f; w.kickUpDegrees = 11f; w.kickSideDegrees = 1.3f; w.recoverySpeed = 13f; w.slideTravel = 0.03f;
                 w.hapticAmplitude = 0.9f; w.hapticDuration = 0.05f; w.muzzleFlashScale = 0.8f; w.tracerColor = new Color(1f, 0.85f, 0.5f);
                 Audio(w, "pistol_fire");
             });
@@ -41,7 +41,7 @@ namespace VRRange.Editor
                 // 5.56x45 mm M4A1 carbine (14.5" barrel, M855): ~885 m/s, 700-950 rpm cyclic
                 w.supportedFireModes = FireMode.Semi | FireMode.Auto; w.defaultFireMode = FireMode.Semi; w.roundsPerMinute = 800f;
                 w.magazineSize = 30; w.reloadSeconds = 2.2f; w.muzzleVelocity = 885f; w.spreadDegrees = 0.2f; w.gravityMultiplier = 1f;
-                w.kickBackMetres = 0.03f; w.kickUpDegrees = 4f; w.kickSideDegrees = 0.8f; w.recoverySpeed = 16f; w.slideTravel = 0.04f;
+                w.kickBackMetres = 0.04f; w.kickUpDegrees = 5.5f; w.kickSideDegrees = 1.1f; w.recoverySpeed = 15f; w.slideTravel = 0.04f;
                 w.hapticAmplitude = 1f; w.hapticDuration = 0.06f; w.secondaryHandHapticScale = 0.5f; w.muzzleFlashScale = 1.2f; w.tracerColor = new Color(1f, 0.6f, 0.3f);
                 Audio(w, "rifle_fire");
             });
@@ -51,7 +51,7 @@ namespace VRRange.Editor
                 // 9x19 mm Micro Uzi: ~350 m/s, ~1,200 rpm cyclic
                 w.supportedFireModes = FireMode.Auto | FireMode.Semi; w.defaultFireMode = FireMode.Auto; w.roundsPerMinute = 1200f;
                 w.magazineSize = 32; w.reloadSeconds = 1.9f; w.muzzleVelocity = 350f; w.spreadDegrees = 0.9f; w.gravityMultiplier = 1f;
-                w.kickBackMetres = 0.02f; w.kickUpDegrees = 2.6f; w.kickSideDegrees = 1.6f; w.recoverySpeed = 20f; w.slideTravel = 0.025f;
+                w.kickBackMetres = 0.025f; w.kickUpDegrees = 3.3f; w.kickSideDegrees = 2.0f; w.recoverySpeed = 19f; w.slideTravel = 0.025f;
                 w.hapticAmplitude = 0.8f; w.hapticDuration = 0.035f; w.secondaryHandHapticScale = 0.6f; w.muzzleFlashScale = 0.9f; w.tracerColor = new Color(1f, 0.9f, 0.6f);
                 Audio(w, "smg_fire");
             });
@@ -61,7 +61,7 @@ namespace VRRange.Editor
                 // 7.62x39 mm AKM (16.3" barrel, M43 ball): ~715 m/s, ~600 rpm cyclic; heavier recoil than the 5.56 mm carbine
                 w.supportedFireModes = FireMode.Semi | FireMode.Auto; w.defaultFireMode = FireMode.Semi; w.roundsPerMinute = 600f;
                 w.magazineSize = 30; w.reloadSeconds = 2.4f; w.muzzleVelocity = 715f; w.spreadDegrees = 0.3f; w.gravityMultiplier = 1f;
-                w.kickBackMetres = 0.035f; w.kickUpDegrees = 5.5f; w.kickSideDegrees = 1.3f; w.recoverySpeed = 14f; w.slideTravel = 0.04f;
+                w.kickBackMetres = 0.045f; w.kickUpDegrees = 7.2f; w.kickSideDegrees = 1.8f; w.recoverySpeed = 13f; w.slideTravel = 0.04f;
                 w.hapticAmplitude = 1f; w.hapticDuration = 0.07f; w.secondaryHandHapticScale = 0.55f; w.muzzleFlashScale = 1.3f; w.tracerColor = new Color(1f, 0.55f, 0.25f);
                 Audio(w, "rifle_fire");
             });
@@ -73,7 +73,7 @@ namespace VRRange.Editor
                 w.supportedFireModes = FireMode.Semi; w.defaultFireMode = FireMode.Semi; w.roundsPerMinute = 60f;
                 w.boltAction = true; w.boltCycleSeconds = 0.7f;
                 w.magazineSize = 5; w.reloadSeconds = 2.8f; w.muzzleVelocity = 830f; w.spreadDegrees = 0.04f; w.gravityMultiplier = 1f;
-                w.kickBackMetres = 0.05f; w.kickUpDegrees = 9f; w.kickSideDegrees = 1f; w.recoverySpeed = 10f; w.slideTravel = 0f;
+                w.kickBackMetres = 0.07f; w.kickUpDegrees = 12f; w.kickSideDegrees = 1.4f; w.recoverySpeed = 9f; w.slideTravel = 0f;
                 w.hapticAmplitude = 1f; w.hapticDuration = 0.1f; w.secondaryHandHapticScale = 0.6f; w.muzzleFlashScale = 1.5f; w.tracerColor = new Color(1f, 0.6f, 0.3f);
                 Audio(w, "rifle_fire");
             });
@@ -81,16 +81,31 @@ namespace VRRange.Editor
             // Headset round 1 (2026-11-04): every weapon has believable, distinct weight. The pistol is light but not weightless;
             // the SMG sits in between; the rifle is heavy and front-heavy, so one-handed it sags, lags, sways and loses control
             // under auto fire (still usable, owner's decision). Two hands make each of them steady.
-            ApplyHandling(Pistol, mass: 0.9f, balance: 0.04f, oneHandResp: 0.06f, twoHandResp: 0.04f, sag1: 1.5f, sag2: 0.5f, sway1: 0.3f, sway2: 0.12f, posLag: 0.015f, rotLag: 5f, recoilUnsup: 1.3f, recoilSup: 0.75f, recUnsup: 9f, recSup: 14f, instab: 0.18f, decay: 3f, supportInfluence: 0f, maxPitch: 25f, maxYaw: 10f);
-            ApplyHandling(Rifle, mass: 3.4f, balance: 0.28f, oneHandResp: 0.3f, twoHandResp: 0.04f, sag1: 22f, sag2: 0.6f, sway1: 1.6f, sway2: 0.15f, posLag: 0.04f, rotLag: 14f, recoilUnsup: 2.8f, recoilSup: 0.6f, recUnsup: 4.5f, recSup: 12f, instab: 0.35f, decay: 2f, supportInfluence: 0.85f, maxPitch: 30f, maxYaw: 14f);
-            ApplyHandling(Smg, mass: 2.4f, balance: 0.14f, oneHandResp: 0.16f, twoHandResp: 0.04f, sag1: 9f, sag2: 0.5f, sway1: 0.9f, sway2: 0.15f, posLag: 0.03f, rotLag: 9f, recoilUnsup: 2.0f, recoilSup: 0.65f, recUnsup: 7f, recSup: 14f, instab: 0.25f, decay: 2.5f, supportInfluence: 0f, maxPitch: 25f, maxYaw: 12f); // cup hold like the pistol: no two-point aim
+            // 0.5.0 (owner, after the headset round): more recoil and sway everywhere, heavy weapons a real handful one-handed.
+            ApplyHandling(Pistol, mass: 0.9f, balance: 0.04f, oneHandResp: 0.06f, twoHandResp: 0.04f, sag1: 1.5f, sag2: 0.5f, sway1: 0.45f, sway2: 0.18f, posLag: 0.015f, rotLag: 5f, recoilUnsup: 1.45f, recoilSup: 0.85f, recUnsup: 8.5f, recSup: 13f, instab: 0.22f, decay: 3f, supportInfluence: 0f, maxPitch: 28f, maxYaw: 11f);
+            ApplyHandling(Rifle, mass: 3.4f, balance: 0.28f, oneHandResp: 0.3f, twoHandResp: 0.045f, sag1: 22f, sag2: 0.7f, sway1: 2.6f, sway2: 0.3f, posLag: 0.045f, rotLag: 16f, recoilUnsup: 3.6f, recoilSup: 0.8f, recUnsup: 4f, recSup: 11f, instab: 0.45f, decay: 1.8f, supportInfluence: 0.85f, maxPitch: 40f, maxYaw: 18f);
+            ApplyHandling(Smg, mass: 2.4f, balance: 0.14f, oneHandResp: 0.16f, twoHandResp: 0.045f, sag1: 9f, sag2: 0.6f, sway1: 1.3f, sway2: 0.25f, posLag: 0.03f, rotLag: 10f, recoilUnsup: 2.3f, recoilSup: 0.8f, recUnsup: 6.5f, recSup: 13f, instab: 0.3f, decay: 2.3f, supportInfluence: 0f, maxPitch: 28f, maxYaw: 14f); // cup hold like the pistol: no two-point aim
             // AKM: a touch heavier than the M4 and kicks harder under auto fire. Sniper: long and muzzle-heavy, hard to hold up
-            // with one hand, very steady with two.
-            ApplyHandling(Akm, mass: 3.6f, balance: 0.26f, oneHandResp: 0.32f, twoHandResp: 0.04f, sag1: 22f, sag2: 0.6f, sway1: 1.7f, sway2: 0.15f, posLag: 0.04f, rotLag: 14f, recoilUnsup: 3.0f, recoilSup: 0.65f, recUnsup: 4.5f, recSup: 11f, instab: 0.4f, decay: 2f, supportInfluence: 0.85f, maxPitch: 32f, maxYaw: 15f);
-            ApplyHandling(Sniper, mass: 4.5f, balance: 0.38f, oneHandResp: 0.4f, twoHandResp: 0.05f, sag1: 28f, sag2: 0.7f, sway1: 2.0f, sway2: 0.12f, posLag: 0.05f, rotLag: 16f, recoilUnsup: 3.2f, recoilSup: 0.7f, recUnsup: 4f, recSup: 10f, instab: 0.5f, decay: 1.5f, supportInfluence: 0.9f, maxPitch: 35f, maxYaw: 12f);
+            // with one hand, steady (not rock-still) with two.
+            ApplyHandling(Akm, mass: 3.6f, balance: 0.26f, oneHandResp: 0.32f, twoHandResp: 0.045f, sag1: 22f, sag2: 0.7f, sway1: 2.8f, sway2: 0.32f, posLag: 0.045f, rotLag: 16f, recoilUnsup: 3.8f, recoilSup: 0.85f, recUnsup: 4f, recSup: 10f, instab: 0.5f, decay: 1.8f, supportInfluence: 0.85f, maxPitch: 42f, maxYaw: 19f);
+            ApplyHandling(Sniper, mass: 4.5f, balance: 0.38f, oneHandResp: 0.4f, twoHandResp: 0.055f, sag1: 28f, sag2: 0.8f, sway1: 3.2f, sway2: 0.22f, posLag: 0.05f, rotLag: 18f, recoilUnsup: 3.8f, recoilSup: 0.9f, recUnsup: 3.5f, recSup: 9f, instab: 0.6f, decay: 1.4f, supportInfluence: 0.9f, maxPitch: 40f, maxYaw: 14f);
+            // Heavy weapons fired one-handed for 2 s are wrenched out of the hand (owner, 0.5.0). The bolt action's string allows the
+            // bolt time between shots. Pistol and SMG stay controllable one-handed.
+            OneHand(Pistol, 0f, 0.45f); OneHand(Smg, 0f, 0.45f);
+            OneHand(Rifle, 2f, 0.45f); OneHand(Akm, 2f, 0.45f); OneHand(Sniper, 2f, 1.1f);
+            // manual reloads: box magazines everywhere except the bolt action, which takes a stripper clip
+            foreach (var w in new[] { Pistol, Rifle, Smg, Akm }) if (w != null) { w.reloadStyle = ReloadStyle.DetachableMagazine; EditorUtility.SetDirty(w); }
+            if (Sniper != null) { Sniper.reloadStyle = ReloadStyle.StripperClip; EditorUtility.SetDirty(Sniper); }
             BuildHandPoses(force);
             AssetDatabase.SaveAssets();
             SetupLog.Ok("ScoringRules, GameModeSettings, 5 WeaponDefinitions (with handling profiles) and hand poses ready in Assets/Settings");
+        }
+
+        static void OneHand(WeaponDefinition w, float wrenchSeconds, float streakGap)
+        {
+            if (w == null) return;
+            w.oneHandWrenchSeconds = wrenchSeconds; w.oneHandStreakGapSeconds = streakGap; w.wrenchRegrabDelaySeconds = 0.9f;
+            EditorUtility.SetDirty(w);
         }
 
         static void ApplyHandling(WeaponDefinition w, float mass, float balance, float oneHandResp, float twoHandResp, float sag1, float sag2, float sway1, float sway2, float posLag, float rotLag, float recoilUnsup, float recoilSup, float recUnsup, float recSup, float instab, float decay, float supportInfluence, float maxPitch, float maxYaw)

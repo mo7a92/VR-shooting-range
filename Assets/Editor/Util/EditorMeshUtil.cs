@@ -150,6 +150,71 @@ namespace VRRange.Editor
             return mesh;
         }
 
+        /// <summary>
+        /// Splits a mesh into two by connected pieces (vertices welded by position): every piece whose bounds centre, mapped by
+        /// <paramref name="toRegion"/>, satisfies <paramref name="pick"/> goes to the second mesh. Submeshes are kept (same
+        /// count in both), vertices are compacted. Both meshes are saved as assets. Returns the picked piece count.
+        /// </summary>
+        public static int SplitByPieces(Mesh source, Matrix4x4 toRegion, System.Func<Vector3, bool> pick, string restName, string pickedName, out Mesh rest, out Mesh picked)
+        {
+            var verts = source.vertices; int vc = verts.Length;
+            // union-find over vertices; weld coincident positions (UV seams split vertices but not the surface)
+            var parent = new int[vc]; for (int i = 0; i < vc; i++) parent[i] = i;
+            int Find(int x) { while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+            void Union(int a, int b) { a = Find(a); b = Find(b); if (a != b) parent[a] = b; }
+            var weld = new Dictionary<Vector3Int, int>();
+            for (int i = 0; i < vc; i++)
+            {
+                var key = Vector3Int.RoundToInt(verts[i] * 100000f);
+                if (weld.TryGetValue(key, out int j)) Union(i, j); else weld[key] = i;
+            }
+            int subCount = source.subMeshCount;
+            var tris = new int[subCount][];
+            for (int s = 0; s < subCount; s++) { tris[s] = source.GetTriangles(s); for (int t = 0; t < tris[s].Length; t += 3) { Union(tris[s][t], tris[s][t + 1]); Union(tris[s][t], tris[s][t + 2]); } }
+            var min = new Dictionary<int, Vector3>(); var max = new Dictionary<int, Vector3>();
+            for (int i = 0; i < vc; i++)
+            {
+                int r = Find(i); var p = toRegion.MultiplyPoint3x4(verts[i]);
+                if (!min.ContainsKey(r)) { min[r] = p; max[r] = p; } else { min[r] = Vector3.Min(min[r], p); max[r] = Vector3.Max(max[r], p); }
+            }
+            var pickedRoots = new HashSet<int>();
+            foreach (var r in min.Keys) if (pick((min[r] + max[r]) * 0.5f)) pickedRoots.Add(r);
+            rest = Build(restName, false); picked = Build(pickedName, true);
+            return pickedRoots.Count;
+
+            Mesh Build(string name, bool wantPicked)
+            {
+                var map = new Dictionary<int, int>(); var subs = new List<int>[subCount];
+                for (int s = 0; s < subCount; s++)
+                {
+                    subs[s] = new List<int>();
+                    var t = tris[s];
+                    for (int k = 0; k < t.Length; k += 3)
+                    {
+                        if (pickedRoots.Contains(Find(t[k])) != wantPicked) continue;
+                        for (int q = 0; q < 3; q++) { if (!map.TryGetValue(t[k + q], out int nv)) { nv = map.Count; map[t[k + q]] = nv; } subs[s].Add(nv); }
+                    }
+                }
+                var order = new int[map.Count]; foreach (var kv in map) order[kv.Value] = kv.Key;
+                var m = new Mesh { name = name };
+                if (map.Count > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                T[] Pick<T>(T[] a) { if (a == null || a.Length != vc) return null; var o = new T[order.Length]; for (int i = 0; i < o.Length; i++) o[i] = a[order[i]]; return o; }
+                m.vertices = Pick(verts);
+                var n = Pick(source.normals); if (n != null) m.normals = n;
+                var tg = Pick(source.tangents); if (tg != null) m.tangents = tg;
+                var c = Pick(source.colors); if (c != null) m.colors = c;
+                for (int ch = 0; ch < 4; ch++) { var uvs = new List<Vector2>(); source.GetUVs(ch, uvs); if (uvs.Count == vc) { var a = Pick(uvs.ToArray()); m.SetUVs(ch, a); } }
+                m.subMeshCount = subCount;
+                for (int s = 0; s < subCount; s++) m.SetTriangles(subs[s], s);
+                m.RecalculateBounds();
+                string path = $"{RangePaths.Meshes}/{name}.asset";
+                var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                if (existing != null) { existing.Clear(); EditorUtility.CopySerialized(m, existing); Object.DestroyImmediate(m); EditorUtility.SetDirty(existing); return existing; }
+                RangePaths.EnsureFolder(RangePaths.Meshes); AssetDatabase.CreateAsset(m, path);
+                return m;
+            }
+        }
+
         static void Save(Mesh mesh, string path, bool create)
         {
             if (create) { RangePaths.EnsureFolder(RangePaths.Meshes); AssetDatabase.CreateAsset(mesh, path); }

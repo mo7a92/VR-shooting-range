@@ -41,9 +41,12 @@ namespace VRRange.Editor
             weapons.AddRange(RackWeaponsBuilder.Build(root)); // AKM + sniper on the staff-area gun rack
             RadioBuilder.Build(root); // jazz radio on the counter
             ShelfStockBuilder.Build(root); // stock on the staff shelves
+            WeaponWallBuilder.Apply(root); // 0.5.0: every weapon hangs on the armory wall with its name plate
             var rig = BuildRig(root);
             BuildSpectatorAndGraphics(root, rig);
+            MagazineStationBuilder.Build(root); // 0.5.0: magazine belt on the rig, ammo trays on the benches
             var ui = UiBuilder.Build(root);
+            UiBuilder.BuildTablets(root); // 0.5.0: booth tablets replace the floating menus
             UiBuilder.BuildLaneScoreboards(root, lanes);
             ConfigureLightingAndAmbient();
 

@@ -18,6 +18,16 @@ namespace VRRange.UI
     /// </summary>
     public class RangeUI : MonoBehaviour
     {
+        /// <summary>0.5.0: the floating menu / target-control / results panels were replaced by the booth tablets (RangeTablet);
+        /// these references stay empty in the scene (the HUD fields remain in use).</summary>
+        public static readonly string[] MovedToTablets =
+        {
+            nameof(mainMenuPanel), nameof(resultsPanel), nameof(laneControlsPanel), nameof(freePracticeButton), nameof(accuracyButton), nameof(movingButton),
+            nameof(difficultyButtons), nameof(exitButton), nameof(endChallengeButton), nameof(difficultyLabel), nameof(distanceButtons), nameof(motionButtons),
+            nameof(resetTargetsButton), nameof(laneStatusLabel), nameof(radioButton), nameof(bestLabel), nameof(resultsTitle), nameof(resultsBody),
+            nameof(restartButton), nameof(backToMenuButton),
+        };
+
         [Header("Panels")]
         public GameObject mainMenuPanel;
         public GameObject hudPanel;
@@ -94,7 +104,8 @@ namespace VRRange.UI
                 foreach (var w in gm.Weapons) HookWeapon(w);
             }
             if (sm != null) { sm.StatsChanged += OnStatsChanged; sm.HitRegistered += OnHit; }
-            SetText(hintLabel, "Grip = grab weapon   Trigger = fire   A/X = reload   B/Y = fire mode / sniper bolt\nLeft stick = teleport   Right stick = snap turn   Point at panels to use buttons");
+            Weapon.AnyWrenched += OnWrenched;
+            SetText(hintLabel, "Weapons: armory wall (left)   Trigger fire   A/X drop magazine   reload: magazine from your belt or the booth tray   B/Y fire mode / bolt\nThe tablet in your booth: modes, targets, speed, results, radio");
             ShowMenu();
             RefreshLabels();
             if (sm != null) OnStatsChanged(sm.Stats);
@@ -105,7 +116,10 @@ namespace VRRange.UI
             var gm = GameModeManager.Instance; var sm = ScoreManager.Instance;
             if (gm != null) { gm.StateChanged -= OnStateChanged; gm.ModeFinished -= OnModeFinished; }
             if (sm != null) { sm.StatsChanged -= OnStatsChanged; sm.HitRegistered -= OnHit; }
+            Weapon.AnyWrenched -= OnWrenched;
         }
+
+        void OnWrenched(Weapon w) { SetText(lastHitLabel, $"{w.DisplayName} torn from your hand - use both hands!"); m_LastHitTimer = 3f; }
 
         void Update()
         {
@@ -121,8 +135,8 @@ namespace VRRange.UI
         void HookWeapon(Weapon w)
         {
             if (w == null) return;
-            w.AmmoChanged += (wp, rounds, size) => { m_ActiveWeapon = wp; SetText(ammoLabel, $"{wp.DisplayName}  {rounds}/{size}  [{wp.FireModeLabel}]"); };
-            w.ReloadStateChanged += (wp, reloading) => { if (reloading) SetText(ammoLabel, $"{wp.DisplayName}  reloading..."); };
+            w.AmmoChanged += (wp, rounds, size) => { m_ActiveWeapon = wp; SetText(ammoLabel, wp.HasMagazine ? $"{wp.DisplayName}  {rounds}/{size}  [{wp.FireModeLabel}]" : $"{wp.DisplayName}  no magazine - grab one from your belt"); };
+            w.MagazineChanged += (wp, inserted) => SetText(ammoLabel, inserted ? $"{wp.DisplayName}  {wp.Rounds}/{wp.MagazineSize}  [{wp.FireModeLabel}]" : $"{wp.DisplayName}  no magazine - grab one from your belt");
             w.FireModeChanged += (wp, mode) => SetText(ammoLabel, $"{wp.DisplayName}  {wp.Rounds}/{wp.MagazineSize}  [{wp.FireModeLabel}]");
         }
 

@@ -5,6 +5,103 @@ Honest record of what was verified and how. Two stages so far: a cloud *static* 
 through Unity's command-line activation and returned afterwards). Stage 5 adds the first PCVR headset sessions
 (Quest 2 via Virtual Desktop); stages 6 to 10 are the headset-feedback rounds (PCVR only); the standalone Quest APK has still not run on a headset.
 
+## Stage 11: 0.5.0 — armory wall, booth tablets, manual reloads, heavy-weapon wrench, target types and speeds, glued hands, shinier metal (2026-11-27, PCVR only) — **ACCEPTED by the tests, headset check pending**
+**Starting point:** `b3ce1e7` (0.4.1). **Save point before any change:** tag `v0.4.1-save` + branch `save/0.4.1` (pushed); a copy of the 0.4.1 Windows build in `../Backups/Windows_0.4.1`; the original weapon textures in `../Backups/weapon_tex_before` and `Tools/AssetGen/weapon_tex_src`. To go back: `git checkout v0.4.1-save`.
+
+**How it was done:**
+- Unity 6000.3.27f1, prefab rebuild.
+- **No scene rebuild and no re-bake:** `ScenePatches.RunBatch` applied the changes to the saved scene, so the lightmaps stay valid. Everything added is dynamic and lit by the light probes; the armory wall also has one realtime spot light with no shadows.
+- Nothing in this stage ran on a headset.
+
+**Status:** EditMode **40 / 40**, PlayMode **92 / 92**. PlayMode includes the hand acceptance test, which passed **two consecutive runs (the full PlayMode run, then alone)**. Windows build 0.5.0: **succeeds**.
+
+**Owner's requests and what was done:**
+1. **"Heavy weapons should fly off your hand if you hold them with one hand and shoot for 2+ seconds; more recoil and sway."**
+   - **Wrench:** `Weapon` tracks a one-handed firing string; shots closer together than 0.45 s count as one string, and for the bolt action the bolt time is added to that gap.
+     - After 2 s of one-handed fire, the rifle, AKM or sniper is torn out of the hand: the hand lets go, the gun flips muzzle-up and drops beside the shooter.
+     - It cannot be caught for 0.9 s (an XRI select filter). It returns to its hook after the usual 8 s.
+     - **Warning before it happens:** haptics grow stronger as the string goes on.
+     - **Messages:** the HUD and the tablets show "torn from your hand – use both hands".
+     - **Unaffected:** pistol, SMG and any two-handed hold.
+   - **Recoil and sway:** raised on every weapon, one-handed and two-handed (muzzle kick, recoil multipliers, sway, recoil climb limits); values are in `SettingsAssetBuilder`. A test checks every one of them against the 0.4.1 values.
+2. **"Menus should be a tablet on the shooting windows, navigated through; tablets on all windows."**
+   - There is a rugged tablet in every booth (5), on an arm from the booth's right window frame, angled at the shooter.
+   - **Pages:**
+     - Home: six tiles.
+     - Free Practice: target type, distance, motion, speed, reset.
+     - Challenges: accuracy and moving targets, difficulty, personal best, End Challenge.
+     - Results.
+     - Radio: station, on/off, volume.
+     - How to play.
+   - A status strip (mode, score, shots, hits, accuracy, time, held weapon's ammo) stays on top of every page.
+   - All tablets drive the same game state and highlight the same choices.
+   - **Never hidden:** while a challenge runs, the practice controls lock with a note. When a challenge ends, every tablet opens its Results page.
+   - The floating menu, target-control and results panels were removed. The downrange HUD stays.
+3. **"Magazines should be reloaded manually."**
+   - **A / X** drops the magazine; it falls with the rounds it still holds and can be picked up and used again.
+   - **A fresh magazine** comes from a pouch on each hip (a belt that follows the player) or the ammo tray on each shooting bench. Gripping either puts a full magazine for the weapon in the other hand straight into the gripping hand.
+   - **Seating:** push the magazine's top into the magwell (6.5 cm tolerance, roughly upright) and it seats with a click. A slide locked back on an empty gun runs forward.
+   - **Loose magazines** are each weapon's own magazine mesh. The AKM's one-piece model had its magazine split off by geometry (1 piece, 110 vertices).
+   - **The bolt-action sniper** has a fixed magazine: it takes a 5-round stripper clip pushed into the right side of the action (the scope covers the top), then the bolt is worked.
+   - Loose magazines tidy themselves away (after 25 s, at most 24 at once).
+4. **"Targets need variants / types and speeds"; "weapons on the wall, not a table, each with its name."**
+   - **Target types** (one prefab, four faces; zones in `TargetScoring`):
+     - paper bullseye (as before);
+     - IPSC-style cardboard silhouette: A 10, C 7, D 4, head 6 / head A 10; the rounded shoulders are misses;
+     - a white-painted steel plate on chains: any hit scores 10, it rings and swings back and settles;
+     - a 20 cm precision bullseye: the same rings at a third of the size, worth half as much again.
+   - **Speeds:** Slow 0.5×, Normal 1×, Fast 1.6×, Extreme 2.4×. These multiply the difficulty's motion speed, and pop-ups show and hide faster.
+   - The challenges stay standardised (bullseye, normal speed) so personal bests remain comparable.
+   - **Armory wall:**
+     - **Board:** a felt-covered slat board in a steel frame on the left wall between the booths and the counter (2.2 × 1.4 m), with an "ARMORY" header and an LED strip.
+     - **Hanging:** all five weapons hang level, muzzles downrange, on steel pegs placed by raycasting each gun's real underside, each above an engraved plate with its name, calibre and capacity.
+     - **Hooks:** every weapon's home socket moved to its hook and only takes that weapon (no magazine or other gun snaps on). A dropped weapon returns there.
+     - **Counter:** the old weapon stands are gone. The counter keeps the radio, and its sign now points to the wall.
+5. **"Hands on the weapons are flying, not stuck to the grip; do whatever it takes."**
+   - **Root cause:** the palm de-penetration offset was solved once per grip and stored in **world space**. As soon as the gun turned, that push pointed the wrong way and carried the hand off the grip. The hand also followed the grip through a smoothing filter, while XRI moved the weapon once more just before rendering.
+   - **Fix:**
+     - The offset is kept in the weapon's frame.
+     - After a 0.12 s snap-in, the hand is placed exactly on the grip every frame.
+     - It is placed again after XRI's before-render update (render order 150).
+     - So the hand rides with every sag, sway, recoil and one-handed droop. The wrist turns with a heavy one-handed gun, and the weight effect is unchanged.
+   - **Measured:** 0.00 mm and 0.00° hand-to-grip drift over 89 frames of violent controller motion with shots (`Round6GameplayTests`).
+6. **"Better weapon textures, shiny metals."**
+   - The downloaded texture sets painted the steel almost black (linear albedo 0.01–0.15) at medium smoothness.
+   - `Tools/AssetGen/enhance_weapon_textures.py` raises the metal reflectance into per-finish ranges (blued or parkerised steel 0.15–0.22 median) and the smoothness to 0.67–0.79, keeping the wear detail.
+   - Wood and polymer are untouched.
+
+**Other changes:**
+- **Signs:** the welcome, counter, controls and rules signs, the counter's how-to-play board and the HUD hint were rewritten for the wall, the tablets and manual reloads.
+- **Hand test measurement:** fingertips are now measured against the weapon's current contact shapes. The solve keeps a world-space snapshot, and the stronger sway moved the weapon away from it.
+  - Joint diagnostics against the live volumes read 7.3 mm, where the stale snapshot read 15.9 mm.
+  - **No limit was changed.**
+- **Material budget:** new props reuse existing materials, keeping the scene under the 80-material Quest budget.
+
+**Tests:**
+- **New:**
+  - `Round6GameplayTests`: wrench (rifle, sniper), two hands / light guns keep the gun, recoil and sway above 0.4.1, hand glued while moving, all four target faces and their zones, speed presets, tray and belt dispensing and seating by hand, wall hooks filter.
+  - `ArmoryWallTests` (EditMode: wall, plates, hooks, tablets, belt, trays, target faces in the saved scene).
+  - `TargetScoringTests`.
+  - `Round6CaptureTests` (review shots).
+- **Rewritten:**
+  - `GameModeAndUiTests`, for the tablets.
+  - The reload tests, for manual magazines.
+  - The rack placement test, replaced by the wall test.
+
+**Known limits:**
+- Nothing in this stage ran on a headset. Things to check there:
+  - the belt height (68 cm below the eyes);
+  - the magwell tolerance;
+  - the wrench feel;
+  - the tablet reach;
+  - the new metal look under the headset's lighting.
+- **Tablets:** they work by pointing the ray and pulling the trigger. Poke (touch) was not set up.
+- **Sniper reload:** the stripper clip loads from the side, because the scope blocks the top of the action. It is a game simplification.
+- **Hand rig:** it is still the XR Hands sample rig, in the 0.4.1 gloves.
+
+**Evidence:** screenshots in `Docs/Screenshots/round6_armory_tablets/`; report and XMLs in `Docs/TestResults/round6/`.
+
+
 ## Stage 10: 0.4.1 — menus that stay, gloved hands, jazz radio, stocked shelves (2026-11-06, PCVR only) — **ACCEPTED by the tests, headset check pending**
 **Starting point:** `925c09b` (0.4.0).
 

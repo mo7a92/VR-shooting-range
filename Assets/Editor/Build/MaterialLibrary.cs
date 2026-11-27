@@ -84,6 +84,13 @@ namespace VRRange.Editor
             return mat;
         }
 
+        /// <summary>An existing generated material by name (0.5.0: new props reuse the scene's materials to stay inside the Quest material budget).</summary>
+        public static Material Existing(string materialName, System.Func<Material> fallback)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>($"{RangePaths.Materials}/{materialName}.mat");
+            return m != null ? m : fallback();
+        }
+
         public static Material Flat(string materialName, Color color, float smoothness = 0.3f, float metallic = 0f, Color? emission = null)
         {
             var path = $"{RangePaths.Materials}/{materialName}.mat";

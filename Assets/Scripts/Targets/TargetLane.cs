@@ -35,12 +35,16 @@ namespace VRRange.Targets
             if (m_Target != null) m_Target.DistanceFromShooter = m_CurrentDistance;
         }
 
-        public void SetMotion(TargetMotion motion, Difficulty difficulty)
+        public void SetMotion(TargetMotion motion, Difficulty difficulty, float speedMultiplier = 1f)
         {
             if (m_Motion == null) return;
             var profile = m_Settings != null ? m_Settings.Profile(difficulty) : null;
-            m_Motion.Configure(motion, profile);
+            m_Motion.Configure(motion, profile, speedMultiplier);
         }
+
+        /// <summary>0.5.0: which face the lane's target shows (bullseye, silhouette, steel, precision).</summary>
+        public void SetTargetType(TargetType type) { if (m_Target != null) m_Target.SetType(type); }
+        public TargetType TargetType => m_Target != null ? m_Target.Type : TargetType.Bullseye;
 
         public void ResetLane()
         {

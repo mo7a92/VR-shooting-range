@@ -129,13 +129,14 @@ namespace VRRange.Tests
         }
 
         [UnityTest]
-        public IEnumerator EmptyMagazineDryFiresAndReloadRestoresAmmo()
+        public IEnumerator EmptyMagazineDryFiresAndManualReloadRestoresAmmo()
         {
+            // 0.5.0: A / X drops the magazine; a fresh one pushed into the magwell by the other hand reloads the gun
             var pistol = XrTestRig.Find(WeaponClass.Pistol);
             var hand = XrTestRig.MakeHand("R", HandPos, Quaternion.identity, InteractorHandedness.Right);
             yield return XrTestRig.Grab(hand, pistol);
             int dry = 0, fired = 0; pistol.DryFired += _ => dry++; pistol.Fired += _ => fired++;
-            var reloadStates = new System.Collections.Generic.List<bool>(); pistol.ReloadStateChanged += (_, r) => reloadStates.Add(r);
+            var magEvents = new System.Collections.Generic.List<bool>(); pistol.MagazineChanged += (_, inserted) => magEvents.Add(inserted);
             int mag = pistol.MagazineSize;
             for (int i = 0; i < mag; i++) { Assert.IsTrue(pistol.TryFire(), $"shot {i} should fire"); yield return XrTestRig.WaitSeconds(pistol.Definition.SecondsBetweenShots + 0.02f); }
             Assert.AreEqual(0, pistol.Rounds); Assert.AreEqual(mag, fired);
@@ -143,54 +144,62 @@ namespace VRRange.Tests
             Assert.IsFalse(pistol.TryFire(), "empty magazine must not fire");
             Assert.AreEqual(1, dry, "dry-fire event");
             Assert.AreEqual(projectilesBefore, ScoreManager.Instance.Stats.shotsFired, "dry fire is not a shot");
-            pistol.StartReload();
-            yield return null;
-            Assert.IsTrue(pistol.IsReloading);
-            Assert.IsFalse(pistol.TryFire(), "cannot fire while reloading");
-            yield return XrTestRig.WaitSeconds(pistol.Definition.reloadSeconds + 0.4f);
-            Assert.IsFalse(pistol.IsReloading);
-            Assert.AreEqual(mag, pistol.Rounds, "magazine refilled");
-            CollectionAssert.AreEqual(new[] { true, false }, reloadStates, "reload state transitions exactly once in and out");
-            Assert.IsTrue(pistol.TryFire(), "fires again after reload");
+            var empty = pistol.EjectMagazine();
+            Assert.IsNotNull(empty, "the empty magazine drops out"); Assert.AreEqual(0, empty.Rounds);
+            Assert.IsFalse(pistol.HasMagazine); Assert.IsFalse(pistol.IsReloading, "no timed reload any more");
+            yield return XrTestRig.WaitSeconds(pistol.Definition.SecondsBetweenShots + 0.05f);
+            Assert.IsFalse(pistol.TryFire(), "no magazine: no shot");
+            var fresh = pistol.SpawnMagazine(pistol.MagWell.position + Vector3.down * 0.3f, pistol.MagWell.rotation, mag);
+            var other = XrTestRig.MakeHand("L", HandPos + Vector3.left * 0.3f, Quaternion.identity, InteractorHandedness.Left);
+            yield return XrTestRig.InsertByHand(other, pistol, fresh);
+            Assert.IsTrue(pistol.HasMagazine, "the magazine seated"); Assert.AreEqual(mag, pistol.Rounds, "magazine refilled");
+            Assert.IsTrue(fresh == null || fresh.IsConsumed, "the loose magazine is gone (the gun shows its own)");
+            CollectionAssert.AreEqual(new[] { false, true }, magEvents, "out once, in once");
+            yield return XrTestRig.WaitSeconds(0.25f);
+            Assert.IsTrue(pistol.TryFire(), "fires again after the reload");
+            Object.Destroy(other.gameObject);
         }
 
         [UnityTest]
-        public IEnumerator ReloadIsIgnoredWhenFullOrAlreadyReloading()
+        public IEnumerator DroppedMagazineKeepsItsRoundsAndOnlyItsOwnWeaponTakesIt()
         {
             var rifle = XrTestRig.Find(WeaponClass.Rifle);
+            var pistol = XrTestRig.Find(WeaponClass.Pistol);
             var hand = XrTestRig.MakeHand("R", HandPos, Quaternion.identity, InteractorHandedness.Right);
             yield return XrTestRig.Grab(hand, rifle);
-            int transitions = 0; rifle.ReloadStateChanged += (_, __) => transitions++;
-            rifle.StartReload(); yield return null;
-            Assert.IsFalse(rifle.IsReloading, "full magazine: reload request ignored");
-            Assert.AreEqual(0, transitions);
             rifle.TryFire(); yield return null;
-            rifle.StartReload(); rifle.StartReload(); rifle.StartReload(); yield return null;
-            Assert.IsTrue(rifle.IsReloading);
-            yield return XrTestRig.WaitSeconds(rifle.Definition.reloadSeconds + 0.4f);
-            Assert.AreEqual(2, transitions, "repeated requests during a reload do not restart it");
-            Assert.AreEqual(rifle.MagazineSize, rifle.Rounds);
+            var dropped = rifle.EjectMagazine();
+            Assert.IsNotNull(dropped); Assert.AreEqual(rifle.MagazineSize - 1, dropped.Rounds, "the dropped magazine keeps its rounds");
+            Assert.IsNull(rifle.EjectMagazine(), "nothing more to drop"); rifle.StartReload(); rifle.StartReload();
+            Assert.AreEqual(0, rifle.Rounds);
+            Assert.IsFalse(pistol.InsertMagazine(dropped), "a rifle magazine does not fit the pistol");
+            var other = XrTestRig.MakeHand("L", HandPos + Vector3.left * 0.3f, Quaternion.identity, InteractorHandedness.Left);
+            yield return XrTestRig.InsertByHand(other, rifle, dropped);
+            Assert.IsTrue(rifle.HasMagazine); Assert.AreEqual(rifle.MagazineSize - 1, rifle.Rounds, "the same rounds go back in");
+            Object.Destroy(other.gameObject);
         }
 
         [UnityTest]
-        public IEnumerator ReleasingDuringReloadCompletesWithoutErrorsAndRefillCancelsReload()
+        public IEnumerator DroppedWeaponWithoutMagazineTakesOneLaterAndRefillRestoresIt()
         {
+            // 0.5.0: a magazine can go into a weapon that is not held (lying on the bench / hanging on the wall), and a mode
+            // restart (RefillInstant) puts a full magazine back into a gun whose magwell is empty
             var smg = XrTestRig.Find(WeaponClass.SubmachineGun);
             var hand = XrTestRig.MakeHand("R", HandPos, Quaternion.identity, InteractorHandedness.Right);
             yield return XrTestRig.Grab(hand, smg);
             smg.TryFire(); yield return null;
-            smg.StartReload(); yield return null;
-            XrTestRig.Release(hand, smg);
-            yield return XrTestRig.WaitSeconds(smg.Definition.reloadSeconds + 0.4f);
-            Assert.IsFalse(smg.IsReloading); Assert.AreEqual(smg.MagazineSize, smg.Rounds, "reload finished even though the weapon was dropped");
-            // RefillInstant (mode restart) cancels a running reload immediately
-            yield return XrTestRig.Grab(hand, smg);
-            smg.TryFire(); yield return null; smg.StartReload(); yield return null;
-            Assert.IsTrue(smg.IsReloading);
+            Assert.IsNotNull(smg.EjectMagazine());
+            XrTestRig.Release(hand, smg); yield return null;
+            var rb = smg.GetComponent<Rigidbody>(); rb.isKinematic = true;
+            Assert.IsFalse(smg.HasMagazine);
+            var other = XrTestRig.MakeHand("L", HandPos + Vector3.left * 0.3f, Quaternion.identity, InteractorHandedness.Left);
+            yield return XrTestRig.InsertByHand(other, smg, smg.SpawnMagazine(smg.MagWell.position + Vector3.down * 0.3f, smg.MagWell.rotation, smg.MagazineSize));
+            Assert.IsTrue(smg.HasMagazine, "seated into the dropped weapon"); Assert.AreEqual(smg.MagazineSize, smg.Rounds);
+            Assert.IsNotNull(smg.EjectMagazine()); Assert.IsFalse(smg.HasMagazine);
             smg.RefillInstant();
-            Assert.IsFalse(smg.IsReloading); Assert.AreEqual(smg.MagazineSize, smg.Rounds);
-            yield return XrTestRig.WaitSeconds(smg.Definition.reloadSeconds + 0.3f);
-            Assert.IsFalse(smg.IsReloading, "cancelled coroutine must not flip state later");
+            Assert.IsTrue(smg.HasMagazine, "mode restart: full magazine back in"); Assert.AreEqual(smg.MagazineSize, smg.Rounds);
+            var anim = smg.GetComponent<WeaponAnimator>(); Assert.IsTrue(anim.MagazinePresent, "the gun shows its magazine again");
+            Object.Destroy(other.gameObject);
         }
 
         [UnityTest]

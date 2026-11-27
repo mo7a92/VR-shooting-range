@@ -19,7 +19,9 @@ namespace VRRange.Editor
         [System.Serializable] class PartMaterial { public string match; public string textureSet; public int submesh = -1; public string flat; }
         [System.Serializable] class BoltDef { public string[] carrier; public string[] rotor; public float[] pivot; public float travel; public float lift; }
         [System.Serializable] class ScopeDef { public float[] eyepiece; public float[] objective; public float lensRadius; public float fov; public float zero; }
-        [System.Serializable] class WeaponLayout { public string model; public float[] modelEuler; public float[] modelOffset; public string[] hiddenParts; public List<PartMaterial> partMaterials; public BoltDef bolt; public ScopeDef scope; public string textureSet; public List<Part> parts; public float[] muzzle; public float[] grip; public float gripPitchDegrees; public float[] secondaryGrip; public float[] colliderCenter; public float[] colliderSize; public float mass; public Palm primaryPalm; public Palm supportPalm; public GripBox primaryGripCollider; public GripBox supportGripCollider; public List<ContactSeed> contactVolumes; public float[] ejectionPort; public float[] ammoDisplay; public float[] ammoDisplayEuler; }
+        /// <summary>0.5.0 manual reload: optional magwell point, and a box (weapon space) to split the magazine off a one-mesh model.</summary>
+        [System.Serializable] class MagDef { public float[] well; public string splitPart; public float[] splitMin; public float[] splitMax; }
+        [System.Serializable] class WeaponLayout { public MagDef magazine; public string model; public float[] modelEuler; public float[] modelOffset; public string[] hiddenParts; public List<PartMaterial> partMaterials; public BoltDef bolt; public ScopeDef scope; public string textureSet; public List<Part> parts; public float[] muzzle; public float[] grip; public float gripPitchDegrees; public float[] secondaryGrip; public float[] colliderCenter; public float[] colliderSize; public float mass; public Palm primaryPalm; public Palm supportPalm; public GripBox primaryGripCollider; public GripBox supportGripCollider; public List<ContactSeed> contactVolumes; public float[] ejectionPort; public float[] ammoDisplay; public float[] ammoDisplayEuler; }
 
         public static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>();
         /// <summary>Every weapon id in weapons_layout.json, in build order (the first three sit on the counter, the rest on the gun rack).</summary>
@@ -124,6 +126,8 @@ namespace VRRange.Editor
                 }
                 if (inst.GetComponentsInChildren<MeshRenderer>(true).Length == 0) SetupLog.Warn($"{id}: model has no mesh renderers");
                 if (layout.bolt != null && layout.bolt.carrier != null && layout.bolt.carrier.Length > 0) BuildBolt(root, inst, layout.bolt);
+                if (magazine == null && layout.magazine != null && layout.magazine.splitMin != null && layout.magazine.splitMin.Length >= 3)
+                    magazine = MagazineBuilder.SplitMagazinePart(id, root, inst, layout.magazine.splitPart, V(layout.magazine.splitMin), V(layout.magazine.splitMax));
                 trigger = HingeAtTop(root, trigger, "TriggerPivot");
             }
             else
@@ -203,6 +207,9 @@ namespace VRRange.Editor
                 weapon.SetEjectionPort(port.transform);
             }
             BuildAmmoDisplay(root, weapon, layout);
+            Vector3? wellOverride = layout.magazine != null && layout.magazine.well != null && layout.magazine.well.Length >= 3 ? V(layout.magazine.well) : (Vector3?)null;
+            Vector3? portPos = layout.ejectionPort != null && layout.ejectionPort.Length >= 3 ? V(layout.ejectionPort) : (Vector3?)null;
+            MagazineBuilder.Build(id, display, def, root, weapon, magazine, wellOverride, portPos);
             if (layout.scope != null && layout.scope.eyepiece != null && layout.scope.eyepiece.Length >= 3) BuildScope(root, model, weapon, layout.scope);
 
             var path = $"{RangePaths.Prefabs}/Weapon_{display}.prefab";

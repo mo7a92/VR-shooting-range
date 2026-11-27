@@ -24,36 +24,40 @@ MonoBehaviour:
   roundsPerMinute: 1200
   magazineSize: 32
   reloadSeconds: 1.9
+  reloadStyle: 0
   muzzleVelocity: 350
   spreadDegrees: 0.9
   gravityMultiplier: 1
   projectileLifetime: 3
-  kickBackMetres: 0.02
-  kickUpDegrees: 2.6
-  kickSideDegrees: 1.6
-  recoverySpeed: 20
+  kickBackMetres: 0.025
+  kickUpDegrees: 3.3
+  kickSideDegrees: 2
+  recoverySpeed: 19
   slideTravel: 0.025
   virtualMassKg: 2.4
   balanceForwardMetres: 0.14
   oneHandResponseSeconds: 0.16
-  twoHandResponseSeconds: 0.04
+  twoHandResponseSeconds: 0.045
   oneHandSagDegrees: 9
-  twoHandSagDegrees: 0.5
-  oneHandSwayDegrees: 0.9
-  twoHandSwayDegrees: 0.15
+  twoHandSagDegrees: 0.6
+  oneHandSwayDegrees: 1.3
+  twoHandSwayDegrees: 0.25
   swayFrequencyHz: 0.7
   maxPositionLagMetres: 0.03
-  maxRotationLagDegrees: 9
+  maxRotationLagDegrees: 10
   supportHandInfluence: 0
   gripTransitionSeconds: 0.2
-  recoilUnsupportedMultiplier: 2
-  recoilSupportedMultiplier: 0.65
-  recoveryUnsupported: 7
-  recoverySupported: 14
-  instabilityPerShot: 0.25
-  instabilityDecayPerSecond: 2.5
-  maxRecoilPitchDegrees: 25
-  maxRecoilYawDegrees: 12
+  recoilUnsupportedMultiplier: 2.3
+  recoilSupportedMultiplier: 0.8
+  recoveryUnsupported: 6.5
+  recoverySupported: 13
+  instabilityPerShot: 0.3
+  instabilityDecayPerSecond: 2.3
+  maxRecoilPitchDegrees: 28
+  maxRecoilYawDegrees: 14
+  oneHandWrenchSeconds: 0
+  oneHandStreakGapSeconds: 0.45
+  wrenchRegrabDelaySeconds: 0.9
   hapticAmplitude: 0.8
   hapticDuration: 0.035
   secondaryHandHapticScale: 0.6

@@ -25,10 +25,17 @@ namespace VRRange.Targets
         float m_PopTimer; bool m_PopVisible = true;
         System.Random m_Random;
         float m_LateralRange = 0.9f;
+        float m_SpeedMultiplier = 1f;
 
         public TargetMotion Motion => m_Motion;
         public bool IsExposed => m_Motion != TargetMotion.PopUp || m_PopVisible;
         public Transform Carrier => m_Carrier != null ? m_Carrier : transform;
+        /// <summary>0.5.0 speed preset multiplier on the difficulty's motion speed (pop-ups show / hide faster too).</summary>
+        public float SpeedMultiplier => m_SpeedMultiplier;
+        /// <summary>Carrier speed in metres per second for the sweeping / travelling motions.</summary>
+        public float EffectiveSpeed => Mathf.Max(0.05f, m_Profile.moveSpeed * m_SpeedMultiplier);
+        float PopExposure => m_Profile.popUpExposure / Mathf.Max(0.2f, m_SpeedMultiplier);
+        float PopHidden => m_Profile.popUpHidden / Mathf.Max(0.2f, m_SpeedMultiplier);
 
         public void Initialize(Transform carrier, Transform popUpPivot, float lateralLimit, float near, float far)
         {
@@ -42,9 +49,10 @@ namespace VRRange.Targets
             ResetMotion();
         }
 
-        public void Configure(TargetMotion motion, GameModeSettings.DifficultyProfile profile)
+        public void Configure(TargetMotion motion, GameModeSettings.DifficultyProfile profile, float speedMultiplier = 1f)
         {
             m_Motion = motion;
+            m_SpeedMultiplier = Mathf.Clamp(speedMultiplier, 0.1f, 5f);
             m_Profile = profile ?? new GameModeSettings.DifficultyProfile();
             m_LateralRange = Mathf.Min(m_LateralLimit, m_Profile.lateralRange);
             ResetMotion();
@@ -54,7 +62,7 @@ namespace VRRange.Targets
         {
             m_Time = 0f;
             m_Random = new System.Random(m_RandomSeed);
-            m_PopTimer = m_Profile.popUpExposure; m_PopVisible = true;
+            m_PopTimer = PopExposure; m_PopVisible = true;
             Carrier.localPosition = new Vector3(0f, 0f, m_BaseDistance);
             if (m_PopUpPivot != null) m_PopUpPivot.localRotation = Quaternion.identity;
             m_Waypoint = Carrier.localPosition;
@@ -75,7 +83,7 @@ namespace VRRange.Targets
             m_Time += dt;
             var carrier = Carrier;
             var pos = carrier.localPosition;
-            float speed = Mathf.Max(0.05f, m_Profile.moveSpeed);
+            float speed = EffectiveSpeed;
             switch (m_Motion)
             {
                 case TargetMotion.Horizontal:
@@ -106,14 +114,14 @@ namespace VRRange.Targets
                     {
                         m_PopVisible = !m_PopVisible;
                         float jitter = 0.7f + 0.6f * (float)m_Random.NextDouble();
-                        m_PopTimer = m_PopVisible ? m_Profile.popUpExposure : m_Profile.popUpHidden * jitter;
+                        m_PopTimer = m_PopVisible ? PopExposure : PopHidden * jitter;
                         if (m_PopVisible && m_Profile.lateralRange > 0f)
                             pos = new Vector3((float)(m_Random.NextDouble() * 2.0 - 1.0) * m_LateralRange, 0f, m_BaseDistance);
                     }
                     if (m_PopUpPivot != null)
                     {
                         var target = Quaternion.Euler(m_PopVisible ? 0f : 90f, 0f, 0f);
-                        m_PopUpPivot.localRotation = Quaternion.RotateTowards(m_PopUpPivot.localRotation, target, 360f * dt);
+                        m_PopUpPivot.localRotation = Quaternion.RotateTowards(m_PopUpPivot.localRotation, target, 360f * Mathf.Max(1f, m_SpeedMultiplier) * dt);
                     }
                     break;
                 }

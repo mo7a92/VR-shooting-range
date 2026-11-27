@@ -206,7 +206,7 @@ namespace VRRange.Tests
                 Assert.AreEqual(5, all.Count(g => g.GetComponent<XRSocketInteractor>() != null), "one home socket per weapon");
                 Assert.AreEqual(2, all.Count(g => g.GetComponent<HandPresence>() != null), "two hands on the rig");
                 var ui = all.Select(g => g.GetComponent<RangeUI>()).FirstOrDefault(c => c != null); Assert.IsNotNull(ui);
-                foreach (var f in typeof(RangeUI).GetFields().Where(f => f.IsPublic && !f.IsStatic))
+                foreach (var f in typeof(RangeUI).GetFields().Where(f => f.IsPublic && !f.IsStatic && !RangeUI.MovedToTablets.Contains(f.Name))) // 0.5.0: menus live on the tablets
                 {
                     var v = f.GetValue(ui);
                     if (v is Object o) Assert.IsTrue(o != null, $"RangeUI.{f.Name} unassigned");

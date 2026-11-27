@@ -1162,7 +1162,20 @@
     -35,
     0,
     0
-   ]
+   ],
+   "magazine": {
+    "splitPart": "",
+    "splitMin": [
+     -0.045,
+     -0.2,
+     0.06
+    ],
+    "splitMax": [
+     0.045,
+     -0.006,
+     0.29
+    ]
+   }
   },
   "sniper": {
    "model": "Models/sniper/sniper.fbx",
@@ -1567,7 +1580,14 @@
     -35,
     0,
     0
-   ]
+   ],
+   "magazine": {
+    "well": [
+     0.012,
+     0.055,
+     -0.2
+    ]
+   }
   }
  },
  "legacy_procedural": {

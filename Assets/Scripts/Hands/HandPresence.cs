@@ -94,6 +94,11 @@ namespace VRRange.Hands
         HandPresence m_OtherHand;
         /// <summary>Everything this hand keeps its palm and fingers out of: the weapon's contact shapes, then (support hand) the other hand's shapes inflated by <see cref="kOtherHandInflate"/>.</summary>
         public IReadOnlyList<ContactShape> ContactShapes => m_Shapes;
+        /// <summary>
+        /// Rebuilds <see cref="ContactShapes"/> from the volumes' current transforms. The solve snapshots them in world space; a
+        /// weapon that keeps swaying afterwards (0.5.0: more sway) leaves the snapshot behind, so measurements must refresh first.
+        /// </summary>
+        public void RefreshContactShapes() { if (m_HeldWeapon != null && m_Anchor != null) RefreshShapes(); }
         readonly List<string> m_ShapeNames = new List<string>();
         /// <summary>Names parallel to <see cref="ContactShapes"/> (weapon volume collider names, then "other:" + the other hand's shape names).</summary>
         public IReadOnlyList<string> ContactShapeNames => m_ShapeNames;
@@ -140,7 +145,19 @@ namespace VRRange.Hands
         /// <summary>Duration of the last contact solve (palm placement + grasp) and of its palm part, in milliseconds.</summary>
         public float LastSolveMs { get; private set; }
         public float LastPalmSolveMs { get; private set; }
-        Vector3 m_DepenOffset, m_DepenTarget;
+        // De-penetration offset. World-space copies (m_DepenOffset, m_DepenTarget) are what the solve and the pose use this frame;
+        // the persistent values are kept in the held weapon's frame (…Local), so the push turns with the gun. 0.5.0: a world-space
+        // offset solved once at grab pointed the wrong way as soon as the weapon was turned, and the hand floated off the grip.
+        Vector3 m_DepenOffset, m_DepenTarget, m_DepenOffsetLocal, m_DepenTargetLocal;
+        Quaternion WeaponFrame => m_HeldWeapon != null ? m_HeldWeapon.transform.rotation : Quaternion.identity;
+        void SetDepenTargetWorld(Vector3 world) { m_DepenTarget = world; m_DepenTargetLocal = Quaternion.Inverse(WeaponFrame) * world; }
+        // 0.5.0 rigid attach: once the hand has snapped onto the grip it is placed exactly on it every frame (no follow smoothing),
+        // and re-placed after XRI's before-render pose update, so the rendered hand is glued to the rendered weapon.
+        const float kAttachSnapSeconds = 0.12f;
+        float m_AttachBlend; // 0 = just grabbed (smoothing in), 1 = rigidly attached
+        Pose m_RootInWeapon; bool m_HasRootInWeapon;
+        /// <summary>True once the hand is rigidly attached to the held weapon's grip (after the short snap-in).</summary>
+        public bool IsRigidlyAttached => m_HeldWeapon != null && m_Anchor != null && m_AttachBlend >= 1f;
         Transform m_MiddleProx;
         // the frame the free pose is authored in: the controller's NearFarInteractor attach anchor (where a held weapon's
         // palm attach lands), falling back to the controller transform
@@ -204,10 +221,12 @@ namespace VRRange.Hands
             foreach (var i in m_Interactors) if (i is NearFarInteractor nf) { var a = nf.attachTransform; if (a != null) { m_PoseReference = a; break; } }
             foreach (var i in m_Interactors) { i.selectEntered.AddListener(OnSelectEntered); i.selectExited.AddListener(OnSelectExited); }
             if (m_HideControllerModel) SetControllerModelVisible(false);
+            Application.onBeforeRender += OnBeforeRenderFollowWeapon;
         }
 
         void OnDisable()
         {
+            Application.onBeforeRender -= OnBeforeRenderFollowWeapon;
             foreach (var i in m_Interactors) { if (i == null) continue; i.selectEntered.RemoveListener(OnSelectEntered); i.selectExited.RemoveListener(OnSelectExited); }
             if (m_HideControllerModel) SetControllerModelVisible(true);
         }
@@ -375,6 +394,8 @@ namespace VRRange.Hands
             if (weapon == null) return;
             m_HeldWeapon = weapon;
             m_Anchor = weapon.GetGripAnchorFor(args.interactorObject);
+            m_AttachBlend = 0f; m_HasRootInWeapon = false;
+            m_DepenOffsetLocal = Vector3.zero; m_DepenTargetLocal = Vector3.zero;
             weapon.GripChanged += OnWeaponGripChanged;
         }
 
@@ -412,7 +433,7 @@ namespace VRRange.Hands
         /// <summary>Number of contact solves since start (tests: the solve must stop once the grip has settled).</summary>
         public int SolveCount { get; private set; }
 
-        void ResetContact() { m_GraspDirty = true; m_OtherVersionSeen = -1; m_GraspStage = -1; for (int i = 0; i < 5; i++) { m_ContactCurl[i] = -1f; m_ContactTipExtra[i] = 0f; m_TargetTipExtra[i] = 0f; } m_NextContactSolve = 0f; m_SolvedAgainst = null; m_ContactThumbOpposition = 0f; m_TargetThumbOpposition = 0f; m_Targets.Clear(); m_OtherHand = null; m_DepenTarget = Vector3.zero; ResetGrasp(); }
+        void ResetContact() { m_GraspDirty = true; m_OtherVersionSeen = -1; m_GraspStage = -1; for (int i = 0; i < 5; i++) { m_ContactCurl[i] = -1f; m_ContactTipExtra[i] = 0f; m_TargetTipExtra[i] = 0f; } m_NextContactSolve = 0f; m_SolvedAgainst = null; m_ContactThumbOpposition = 0f; m_TargetThumbOpposition = 0f; m_Targets.Clear(); m_OtherHand = null; m_DepenTarget = Vector3.zero; m_DepenTargetLocal = Vector3.zero; m_AttachBlend = 0f; m_HasRootInWeapon = false; ResetGrasp(); }
         /// <summary>Current thumb opposition in degrees (0 = the rig's relaxed thumb; positive = swung out flat along the grip's side).</summary>
         public float ThumbOpposition => m_ThumbOpposition;
         /// <summary>Distance from the palm bone line to the palm skin, measured from the baked mesh at calibration (metres).</summary>
@@ -457,7 +478,13 @@ namespace VRRange.Hands
         {
             if (m_HandRoot == null) return;
             Pose palmTarget;
-            if (m_Anchor != null && m_HeldWeapon != null)
+            float k = 1f - Mathf.Exp(-m_FollowSpeed * Time.deltaTime);
+            bool holding = m_Anchor != null && m_HeldWeapon != null;
+            // the de-penetration offset lives in the weapon's frame: turn it with the weapon before using it
+            var frame = WeaponFrame;
+            m_DepenOffsetLocal = Vector3.Lerp(m_DepenOffsetLocal, m_DepenTargetLocal, k);
+            m_DepenOffset = frame * m_DepenOffsetLocal; m_DepenTarget = frame * m_DepenTargetLocal;
+            if (holding)
             {
                 // the anchor is the point where the palm SKIN touches the grip: the bone-line palm centre sits one measured skin
                 // thickness further out (along the anchor's up = back of hand), plus whatever the palm de-penetration pushed
@@ -468,10 +495,39 @@ namespace VRRange.Hands
             // hand root pose that puts the palm on the target
             var rootRot = palmTarget.rotation * Quaternion.Inverse(m_PalmLocalRot);
             var rootPos = palmTarget.position - rootRot * Vector3.Scale(m_PalmLocalPos, m_HandRoot.lossyScale);
-            float k = 1f - Mathf.Exp(-m_FollowSpeed * Time.deltaTime);
-            m_RootSettled = Vector3.Distance(m_HandRoot.position, rootPos) < 0.0005f && Quaternion.Angle(m_HandRoot.rotation, rootRot) < 0.5f;
-            m_HandRoot.SetPositionAndRotation(Vector3.Lerp(m_HandRoot.position, rootPos, k), Quaternion.Slerp(m_HandRoot.rotation, rootRot, k));
-            m_DepenOffset = Vector3.Lerp(m_DepenOffset, m_DepenTarget, k);
+            if (holding)
+            {
+                // snap in over kAttachSnapSeconds, then glued: the hand rides with every weapon motion (weight sag, sway, recoil,
+                // one-handed droop) instead of trailing it, so the wrist turns with a heavy one-handed gun and stays on the grip
+                m_AttachBlend = Mathf.MoveTowards(m_AttachBlend, 1f, Time.deltaTime / kAttachSnapSeconds);
+                if (m_AttachBlend < 1f)
+                {
+                    float kk = Mathf.Max(k, m_AttachBlend * m_AttachBlend);
+                    rootPos = Vector3.Lerp(m_HandRoot.position, rootPos, kk); rootRot = Quaternion.Slerp(m_HandRoot.rotation, rootRot, kk);
+                }
+                // settled = on its target AND the palm de-penetration has finished easing in (the grasp must wait for the final palm place)
+                bool depenDone = (m_DepenOffsetLocal - m_DepenTargetLocal).sqrMagnitude < 0.0005f * 0.0005f;
+                m_RootSettled = (m_AttachBlend >= 1f && depenDone) || (Vector3.Distance(m_HandRoot.position, rootPos) < 0.0005f && Quaternion.Angle(m_HandRoot.rotation, rootRot) < 0.5f && depenDone);
+                m_HandRoot.SetPositionAndRotation(rootPos, rootRot);
+                var wt = m_HeldWeapon.transform; var inv = Quaternion.Inverse(wt.rotation);
+                m_RootInWeapon = new Pose(inv * (rootPos - wt.position), inv * rootRot); m_HasRootInWeapon = true;
+            }
+            else
+            {
+                m_AttachBlend = 0f; m_HasRootInWeapon = false;
+                m_RootSettled = Vector3.Distance(m_HandRoot.position, rootPos) < 0.0005f && Quaternion.Angle(m_HandRoot.rotation, rootRot) < 0.5f;
+                m_HandRoot.SetPositionAndRotation(Vector3.Lerp(m_HandRoot.position, rootPos, k), Quaternion.Slerp(m_HandRoot.rotation, rootRot, k));
+            }
+        }
+
+        // XRI moves an Instantaneous grab once more just before rendering (order 100, from the freshest controller pose); the hand
+        // follows that final weapon pose here, so the rendered hand never lags the rendered weapon by a frame.
+        [BeforeRenderOrder(150)]
+        void OnBeforeRenderFollowWeapon()
+        {
+            if (!m_HasRootInWeapon || m_HeldWeapon == null || m_Anchor == null || m_HandRoot == null) return;
+            var wt = m_HeldWeapon.transform;
+            m_HandRoot.SetPositionAndRotation(wt.position + wt.rotation * m_RootInWeapon.position, wt.rotation * m_RootInWeapon.rotation);
         }
 
         // ---------- skin measurement and contact volumes ----------
@@ -662,7 +718,7 @@ namespace VRRange.Hands
 
         void SolvePalmDepenetration()
         {
-            if (!m_PalmDepenetration || m_PalmCloudLocal.Count == 0) { m_DepenTarget = Vector3.zero; return; }
+            if (!m_PalmDepenetration || m_PalmCloudLocal.Count == 0) { SetDepenTargetWorld(Vector3.zero); return; }
             // The solve works on the hand as it is posed WITHOUT the current de-penetration offset, so the result is absolute, not accumulated.
             var outward = -PalmInwardWorld; // back of hand
             var l2w = m_HandRoot.localToWorldMatrix;
@@ -681,7 +737,7 @@ namespace VRRange.Hands
             }
             else info += "no surface under the palm";
             DepenetrationInfo = info;
-            m_DepenTarget = Vector3.ClampMagnitude(push, 0.08f);
+            SetDepenTargetWorld(Vector3.ClampMagnitude(push, 0.08f));
         }
 
         /// <summary>Distance a point inside the collider must travel along dir (unit) to leave it; 0 when outside.</summary>

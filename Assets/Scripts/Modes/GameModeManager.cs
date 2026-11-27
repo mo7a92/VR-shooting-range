@@ -40,6 +40,8 @@ namespace VRRange.Modes
         Difficulty m_Difficulty = Difficulty.Medium;
         TargetMotion m_PracticeMotion = TargetMotion.Static;
         float m_PracticeDistance = 10f;
+        int m_PracticeSpeed = 1;
+        TargetType m_PracticeTargetType = TargetType.Bullseye;
         ModeState m_State = ModeState.Idle;
         float m_Countdown, m_TimeRemaining;
         ModeResult m_LastResult;
@@ -68,6 +70,15 @@ namespace VRRange.Modes
         public int ShotLimit => m_Mode == GameMode.AccuracyChallenge && m_Settings != null ? m_Settings.accuracyChallengeShots : 0;
         public float CurrentDistance => m_PracticeDistance;
         public TargetMotion CurrentMotion => m_PracticeMotion;
+        /// <summary>0.5.0: Free Practice target speed preset (index into GameModeSettings.speedPresets).</summary>
+        public int CurrentSpeedIndex => m_PracticeSpeed;
+        public float CurrentSpeedMultiplier => m_Settings != null ? m_Settings.SpeedMultiplier(m_PracticeSpeed) : 1f;
+        public string CurrentSpeedName => m_Settings != null ? m_Settings.SpeedName(m_PracticeSpeed) : "Normal";
+        /// <summary>0.5.0: Free Practice target face.</summary>
+        public TargetType CurrentTargetType => m_PracticeTargetType;
+        /// <summary>Raised when any Free Practice setting changes (distance, motion, speed, target type, difficulty).</summary>
+        public event Action SettingsChanged;
+        public bool IsChallengeActive => m_Mode != GameMode.FreePractice && (m_State == ModeState.Countdown || m_State == ModeState.Running || m_State == ModeState.Finishing);
 
         public void Initialize(GameModeSettings settings, List<TargetLane> lanes, List<Weapon> weapons)
         {
@@ -78,7 +89,7 @@ namespace VRRange.Modes
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
-            if (m_Settings != null) m_PracticeDistance = m_Settings.defaultDistance;
+            if (m_Settings != null) { m_PracticeDistance = m_Settings.defaultDistance; m_PracticeSpeed = Mathf.Clamp(m_Settings.defaultSpeedIndex, 0, Mathf.Max(0, m_Settings.SpeedCount - 1)); }
         }
 
         void OnEnable() { if (ScoreManager.Instance != null) { ScoreManager.Instance.ShotFired += OnShotFired; ScoreManager.Instance.HitRegistered += OnHitRegistered; } }
@@ -133,6 +144,7 @@ namespace VRRange.Modes
         {
             m_Difficulty = d;
             if (m_State == ModeState.Running || m_Mode == GameMode.FreePractice) ApplyLaneSetup();
+            SettingsChanged?.Invoke();
         }
         public void SetDifficultyIndex(int i) => SetDifficulty((Difficulty)Mathf.Clamp(i, 0, 2));
 
@@ -141,6 +153,7 @@ namespace VRRange.Modes
         {
             m_PracticeDistance = m_Settings != null ? m_Settings.ClampDistance(metres) : metres;
             if (m_Mode == GameMode.FreePractice) ApplyLaneSetup();
+            SettingsChanged?.Invoke();
         }
         public void SetPracticeDistanceIndex(int i)
         {
@@ -153,8 +166,27 @@ namespace VRRange.Modes
         {
             m_PracticeMotion = motion;
             if (m_Mode == GameMode.FreePractice) ApplyLaneSetup();
+            SettingsChanged?.Invoke();
         }
         public void SetPracticeMotionIndex(int i) => SetPracticeMotion((TargetMotion)Mathf.Clamp(i, 0, 4));
+
+        /// <summary>Free Practice: target speed preset (Slow / Normal / Fast / Extreme).</summary>
+        public void SetPracticeSpeedIndex(int i)
+        {
+            int n = m_Settings != null ? Mathf.Max(1, m_Settings.SpeedCount) : 4;
+            m_PracticeSpeed = Mathf.Clamp(i, 0, n - 1);
+            if (m_Mode == GameMode.FreePractice) ApplyLaneSetup();
+            SettingsChanged?.Invoke();
+        }
+
+        /// <summary>Free Practice: which target face every lane shows.</summary>
+        public void SetTargetType(TargetType type)
+        {
+            m_PracticeTargetType = type;
+            if (m_Mode == GameMode.FreePractice) ApplyLaneSetup();
+            SettingsChanged?.Invoke();
+        }
+        public void SetTargetTypeIndex(int i) => SetTargetType((TargetType)Mathf.Clamp(i, 0, 3));
 
         public void ResetTargets() { foreach (var l in m_Lanes) if (l != null) l.ResetLane(); }
 
@@ -196,14 +228,18 @@ namespace VRRange.Modes
                 switch (m_Mode)
                 {
                     case GameMode.FreePractice:
+                        lane.SetTargetType(m_PracticeTargetType);
                         lane.SetDistance(m_PracticeDistance);
-                        lane.SetMotion(m_PracticeMotion, m_Difficulty);
+                        lane.SetMotion(m_PracticeMotion, m_Difficulty, CurrentSpeedMultiplier);
                         break;
+                    // challenges are standardised (personal bests stay comparable): paper bullseye at normal speed
                     case GameMode.AccuracyChallenge:
+                        lane.SetTargetType(TargetType.Bullseye);
                         lane.SetDistance(m_Settings != null ? m_Settings.accuracyChallengeDistance : 10f);
                         lane.SetMotion(TargetMotion.Static, m_Difficulty);
                         break;
                     case GameMode.MovingTargetChallenge:
+                        lane.SetTargetType(TargetType.Bullseye);
                         lane.SetDistance(m_Settings != null ? m_Settings.defaultDistance : 10f);
                         lane.SetMotion(m_Settings != null ? m_Settings.movingChallengeMotion : TargetMotion.Random, m_Difficulty);
                         break;

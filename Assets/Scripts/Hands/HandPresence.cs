@@ -319,6 +319,8 @@ namespace VRRange.Hands
                     if (axisWorld.sqrMagnitude < 1e-6f) axisWorld = Vector3.Cross(dir, fingerDir).normalized;
                     c.curlAxisLocal[j] = t.InverseTransformDirection(axisWorld);
                 }
+                // 0.5.1: the index finger's sideways deviation (trigger finger) turns about the same back-of-hand normal
+                if (f == 1 && c.metacarpal != null) c.spreadAxisLocal = c.metacarpal.InverseTransformDirection(-palmInward);
                 if (f == 0 && c.metacarpal != null)
                 {
                     c.spreadAxisLocal = c.metacarpal.InverseTransformDirection(-palmInward); // spread = rotate about the back-of-hand normal

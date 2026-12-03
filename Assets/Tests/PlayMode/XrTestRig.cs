@@ -34,6 +34,17 @@ namespace VRRange.Tests
             Assert.IsNotNull(Manager, "XRInteractionManager missing from the scene");
         }
 
+        /// <summary>
+        /// Stops a tracked transform (controller, camera) from following the XR runtime so a test can place it. On a PC with a
+        /// running OpenXR runtime (Virtual Desktop / SteamVR) the pose drivers would otherwise overwrite the test's pose.
+        /// </summary>
+        public static void FreezeTracking(Transform t)
+        {
+            if (t == null) return;
+            foreach (var d in t.GetComponents<UnityEngine.InputSystem.XR.TrackedPoseDriver>()) d.enabled = false;
+            foreach (var b in t.GetComponents<Behaviour>()) if (b != null && b.GetType().Name.Contains("TrackedPoseDriver")) b.enabled = false;
+        }
+
         public static XRDirectInteractor MakeHand(string name, Vector3 pos, Quaternion rot, InteractorHandedness handedness)
         {
             var go = new GameObject(name);

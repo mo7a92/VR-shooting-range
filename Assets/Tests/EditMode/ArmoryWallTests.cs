@@ -85,7 +85,21 @@ namespace VRRange.Tests
             Assert.IsNull(ui.mainMenuPanel); Assert.IsNull(ui.laneControlsPanel); Assert.IsNull(ui.resultsPanel);
             Assert.IsNotNull(ui.hudPanel, "the downrange HUD stays");
             var pouches = Object.FindObjectsByType<MagazineDispenser>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            Assert.AreEqual(2 + 5, pouches.Length, "two belt pouches and five booth trays");
+            Assert.AreEqual(2, pouches.Length, "two belt pouches");
+            int weaponLayer = LayerMask.NameToLayer("Weapon");
+            foreach (var p in pouches)
+            {
+                var col = p.GetComponent<BoxCollider>();
+                Assert.AreEqual(weaponLayer, p.gameObject.layer, "on a layer the hands' grab caster sees (0.5.1)");
+                Assert.IsFalse(col.isTrigger); Assert.AreEqual(~0, col.excludeLayers.value, "and colliding with nothing");
+            }
+            var racks = Object.FindObjectsByType<MagazineRack>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Assert.AreEqual(5, racks.Length, "an ammo tray on every bench");
+            foreach (var r in racks)
+            {
+                CollectionAssert.AreEquivalent(new[] { "pistol", "rifle", "smg", "akm", "sniper" }, r.Slots.Select(s => s.prefab.WeaponId), $"{r.name}: a magazine for every weapon");
+                foreach (var s in r.Slots) Assert.AreEqual(weaponLayer, s.prefab.gameObject.layer, "magazines are grabbable (Weapon layer)");
+            }
             Assert.IsNotNull(Object.FindFirstObjectByType<BeltFollower>(FindObjectsInactive.Include));
             foreach (var target in Object.FindObjectsByType<BullseyeTarget>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {

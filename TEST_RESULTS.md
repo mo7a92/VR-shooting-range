@@ -5,6 +5,67 @@ Honest record of what was verified and how. Two stages so far: a cloud *static* 
 through Unity's command-line activation and returned afterwards). Stage 5 adds the first PCVR headset sessions
 (Quest 2 via Virtual Desktop); stages 6 to 10 are the headset-feedback rounds (PCVR only); the standalone Quest APK has still not run on a headset.
 
+## Stage 12: 0.5.1 — grippable magazines for every weapon, trigger finger on the trigger, glance ammo counter, touch tablets (2026-12-03, PCVR only) — **ACCEPTED by the tests, headset check pending**
+**Starting point:** `ea9371e` (0.5.0). The 0.4.1 save point (`v0.4.1-save`) is unchanged.
+
+**Status:**
+- EditMode **40 / 40**, PlayMode **96 / 96**.
+- The hand acceptance test passed **two consecutive runs**: the full PlayMode run, then alone.
+- Windows build 0.5.1 succeeds.
+- **Owner's Player.log** (`%USERPROFILE%/AppData/LocalLow/UniversityProject/VR Shooting Range/Player.log`, session of 2026-12-03 07:25) was used for the diagnosis.
+
+**Owner's findings and what was done:**
+1. **"The magazine can't be gripped, so I can't reload."**
+   - **Cause:** at start-up `PlayerRigSetup` limits the hands' near grab caster to the Default and Weapon physics layers (the log shows mask 257). The 0.5.0 belt pouches and trays were on the HandContact layer, so a real hand never saw them.
+   - **Why the 0.5.0 tests missed it:** they used scripted interactors without that mask.
+   - **Fix:** the pouches are on the Weapon layer, colliding with nothing (`excludeLayers`). The tray now holds real magazines, also on the Weapon layer.
+   - **New test, `RealRigHandsReachTheBeltPouchesAndTheTrayMagazines`:** it drives the rig's own Near-Far interactor to every tray magazine and to a belt pouch, and checks they become valid grab targets through the real caster mask.
+   - A magazine taken from a tray and let go becomes a falling physics object. XRI would otherwise restore the tray's kinematic state.
+2. **"There are no magazines for the sniper or the AKM."**
+   - The tray on every bench (`MagazineRack`) holds a real, grabbable AKM, rifle, SMG and pistol magazine and a sniper stripper clip, each labelled. A slot refills 1 s after its magazine is taken.
+   - **Test:** `EveryTrayHoldsARealMagazineForEveryWeaponAndRefillsIt`.
+3. **"The trigger finger is not aligned with the trigger, except on the sniper."**
+   - **Cause:** the finger aimed at the trigger part's transform. On the pistol and rifle that is the weapon origin, 4–5 cm from the blade. The SMG and AKM have no trigger part. The sniper worked only because its trigger had been re-hinged at its top.
+   - **Trigger pads:** every weapon has a `TriggerPad` on the front face of the blade's lower half. It comes from the trigger mesh (pistol, rifle, sniper) or from the layout (AKM, SMG; measured from side profiles of the meshes with `TriggerGeometryDump`). It is parented to the trigger, so it follows a pull. All triggers now turn about their top.
+   - **The finger is solved for contact:** the pad of its last segment rests on the blade, with the tip carried past it.
+     - The finger may turn sideways at the knuckle (±35° in the palm's plane) to angle up into the guard.
+     - The convex contact hulls that fill the open guard and contain the trigger are ignored; the frame and the guard bar stay solid, with up to 3.5 mm of flesh contact allowed.
+     - A pressed pose is solved too, and pulling the trigger blends the finger into it.
+   - **Contact volumes corrected:**
+     - the rifle's `triggerArea` box reached down into the open guard: it now ends at the lower receiver, and a `guardBottom` volume was added;
+     - the pistol's `dustcover` box covered the trigger: it was split into the dust cover in front of the guard and a `guardTop` frame strip.
+   - **Grips:** the AKM shooting-hand anchor sits 3 mm higher up its grip; its knuckle was below the guard bar. The other grips are unchanged.
+   - **Thumbs and wrapping fingers:**
+     - where the trigger finger's path crossed the thumb's spot (AKM), the thumb lies along the frame just above it (thumbs-forward grip);
+     - the wrapping fingers get two tip-curled IK seeds and prefer a fingertip that rests on the grip. The AKM middle finger used to flip between two near-equal solutions (7.6 / 13 mm).
+   - **Test:** `TheTriggerFingerRestsOnTheTriggerOfEveryWeaponAndFollowsThePull`.
+     - At rest, the finger-to-blade gap is −0.8 to +4.2 mm on all five weapons; pulled, −1.8 to +5.6 mm.
+     - The tip crosses the blade every time.
+   - **No acceptance limit was changed.**
+4. **"The ammo count on top of the weapon is annoying while aiming."**
+   - The counter is now a glance display. It fades out while you aim (the barrel within 25° of the view) and while the weapon hangs on the wall.
+   - It fades in when the gun is lowered or tilted, for 2.5 s after a magazine or fire-mode change, while the gun is empty or has no magazine, and for 1.2 s when the magazine first runs low.
+   - The booth tablet's status strip always shows the ammo.
+   - **Test:** `AmmoCounterHidesWhileAimingAndOnTheWallAndShowsWhenLoweredOrReloading`.
+5. **"Make the tablet interactable by touch."**
+   - The rig's XRI poke interactors (UI interaction on) now poke from the visible index fingertip (`FingertipPoke`, added by `PlayerRigSetup`, re-placed after the before-render update).
+   - A free hand near a tablet points, with the index straight and the other fingers in.
+   - **Test:** `TheIndexFingertipPokesTheTabletAndAFreeHandPointsAtIt`. A real poke through the How-to-play tile opens that page via the XR UI input module.
+
+**Other changes:**
+- **Tests and tracking:** tests that place controllers or the camera disable the tracked-pose drivers first (`XrTestRig.FreezeTracking`). With the PC's OpenXR runtime running (Virtual Desktop), the runtime overwrote test poses, so results depended on the order the tests ran in.
+- **Quest budgets:**
+  - clip rounds, tray bodies, armory pegs and tablet frames were merged into single renderers (969 → 850 renderers);
+  - the clip reuses scene materials (79 materials).
+
+**Known limits:**
+- Nothing in this stage ran on a headset.
+- **Hand test wrist outlier:** a rare reading (once 5.7 cm on the AKM two-handed hold, once 19.9 cm) appeared during tuning and did not repeat in later runs. It was already noted in 0.4.1.
+- **Sniper and SMG:** the knuckle sits close behind the trigger, so the finger hooks tightly.
+- **Touch:** a poke presses on contact; there is no visual press depth on the tablet buttons.
+
+**Evidence:** screenshots in `Docs/Screenshots/round7_reload_trigger_touch/`; XMLs and the hand report in `Docs/TestResults/round7/`.
+
 ## Stage 11: 0.5.0 — armory wall, booth tablets, manual reloads, heavy-weapon wrench, target types and speeds, glued hands, shinier metal (2026-11-27, PCVR only) — **ACCEPTED by the tests, headset check pending**
 **Starting point:** `b3ce1e7` (0.4.1). **Save point before any change:** tag `v0.4.1-save` + branch `save/0.4.1` (pushed); a copy of the 0.4.1 Windows build in `../Backups/Windows_0.4.1`; the original weapon textures in `../Backups/weapon_tex_before` and `Tools/AssetGen/weapon_tex_src`. To go back: `git checkout v0.4.1-save`.
 

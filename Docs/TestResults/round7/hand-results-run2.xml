@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 05:47:26Z" end-time="2026-12-03 05:47:58Z" duration="31.434701">
+  <test-suite type="TestSuite" id="1120" name="VR Shooting Range" fullname="VR Shooting Range" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-03 05:47:26Z" end-time="2026-12-03 05:47:58Z" duration="31.434701" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1117" name="VRRange.Tests.PlayMode.dll" fullname="M:/Games/VR-shooting-range-claude-determined-feynman-nc2t0l/VR-shooting-range-claude-determined-feynman-nc2t0l/Library/ScriptAssemblies/VRRange.Tests.PlayMode.dll" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-03 05:47:26Z" end-time="2026-12-03 05:47:58Z" duration="31.428790" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="9512" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1118" name="VRRange" fullname="VRRange" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-03 05:47:26Z" end-time="2026-12-03 05:47:58Z" duration="31.427813" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1119" name="Tests" fullname="VRRange.Tests" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-03 05:47:26Z" end-time="2026-12-03 05:47:58Z" duration="31.427163" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1019" name="HandPenetrationTests" fullname="VRRange.Tests.HandPenetrationTests" classname="VRRange.Tests.HandPenetrationTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-03 05:47:26Z" end-time="2026-12-03 05:47:58Z" duration="31.425397" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1020" name="HandsRestOnTheWeaponsWithoutSinkingInAndWristsSitLikeAHighGrip" fullname="VRRange.Tests.HandPenetrationTests.HandsRestOnTheWeaponsWithoutSinkingInAndWristsSitLikeAHighGrip" methodname="HandsRestOnTheWeaponsWithoutSinkingInAndWristsSitLikeAHighGrip" classname="VRRange.Tests.HandPenetrationTests" runstate="Runnable" seed="51891367" result="Passed" start-time="2026-12-03 05:47:26Z" end-time="2026-12-03 05:47:58Z" duration="31.417014" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="1800000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Your project uses a scriptable render pipeline. You can use Camera.stereoTargetEye only with the built-in renderer.
+Your project uses a scriptable render pipeline. You can use Camera.stereoTargetEye only with the built-in renderer.
+Your project uses a scriptable render pipeline. You can use Camera.stereoTargetEye only with the built-in renderer.
+[VRRange] Graphics profile: PCVR | quality level 'PCVR' | URP asset URP-PCVR
+[VRRange] Near-Far Interactor: grab casters now include the Weapon layer (near 257, far -2147483359)
+[VRRange] Near-Far Interactor: grab casters now include the Weapon layer (near 257, far -2147483359)
+[VRRange] Hand Visual: poke interactor 'Poke Interactor' now pokes from the index fingertip (UI touch on)
+[VRRange] Hand Visual: poke interactor 'Poke Interactor' now pokes from the index fingertip (UI touch on)
+[VRRange] XR is not active (XRSettings.enabled == false). On device this means OpenXR did not initialise.
+[VRRange] VR Shooting Range 0.5.1 | Unity 6000.3.27f1 | WindowsEditor | Z790 EAGLE (Gigabyte Technology Co., Ltd.) | GPU NVIDIA GeForce RTX 4070 SUPER (Direct3D11) | XR device:  | OpenXR runtime: not initialised
+[VRRange] Hand R skin: palm 15.8 mm, back of hand 12.1 mm from the bone line (112/150 samples)
+[VRRange] Hand R finger radius 8.7 mm (185 samples)
+[VRRange] Hand R palm cloud: 2736 vertices cached for de-penetration
+[VRRange] Hand R calibrated: size 0.088 m, thumbSide -0.0250, curl sign kept
+[VRRange] Hand R thumb: tip-to-middle 0.067 -> 0.050 m on a 20 deg bend, sign kept
+[VRRange] Hand R thumb spread sign flipped
+[VRRange] Hand L skin: palm 15.8 mm, back of hand 12.1 mm from the bone line (112/150 samples)
+[VRRange] Hand L finger radius 8.7 mm (184 samples)
+[VRRange] Hand L palm cloud: 2743 vertices cached for de-penetration
+[VRRange] Hand L calibrated: size 0.088 m, thumbSide 0.0248, curl sign kept
+[VRRange] Hand L thumb: tip-to-middle 0.066 -> 0.049 m on a 20 deg bend, sign kept
+[VRRange] Hand L thumb spread sign kept
+[VRRange][Test] hand penetration: Pistol primary start
+[VRRange][Handling] Weapon_Pistol: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=1.5deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+[VRRange][Test] hand penetration: Pistol primary+support start
+[VRRange][Handling] Weapon_Pistol: hands=2 via Near-Far Interactor (NearFarInteractor) blend=1.00 sag=0.5deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_Pistol: hands=2 via Near-Far Interactor (NearFarInteractor) blend=1.00 sag=0.5deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+[VRRange][Test] hand penetration: Rifle primary start
+[VRRange][Handling] Weapon_Rifle: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=22.0deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_Rifle: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=22.0deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+[VRRange][Test] hand penetration: Rifle primary+support start
+[VRRange][Handling] Weapon_Rifle: hands=2 via Near-Far Interactor (NearFarInteractor) blend=1.00 sag=0.7deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_Rifle: hands=2 via Near-Far Interactor (NearFarInteractor) blend=1.00 sag=0.7deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+[VRRange][Test] hand penetration: SMG primary start
+[VRRange][Handling] Weapon_SMG: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=9.0deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_SMG: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=9.0deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+[VRRange][Test] hand penetration: SMG primary+support start
+[VRRange][Handling] Weapon_SMG: hands=2 via Near-Far Interactor (NearFarInteractor) blend=1.00 sag=0.6deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_SMG: hands=2 via Near-Far Interactor (NearFarInteractor) blend=1.00 sag=0.6deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+[VRRange][Test] hand penetration: AKM primary start
+[VRRange][Handling] Weapon_AKM: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=22.0deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_AKM: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=22.0deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+[VRRange][Test] hand penetration: AKM primary+support start
+[VRRange][Handling] Weapon_AKM: hands=2 via Near-Far Interactor (NearFarInteractor) blend=1.00 sag=0.7deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_AKM: hands=2 via Near-Far Interactor (NearFarInteractor) blend=1.00 sag=0.7deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+[VRRange][Test] hand penetration: Sniper primary start
+[VRRange][Handling] Weapon_Sniper: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=28.0deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_Sniper: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=28.0deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_Sniper: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=28.0deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_Sniper: hands=1 via Near-Far Interactor (NearFarInteractor) blend=0.00 sag=28.0deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+[VRRange][Test] hand penetration: Sniper primary+support start
+[VRRange][Handling] Weapon_Sniper: hands=2 via Near-Far Interactor (NearFarInteractor) blend=1.00 sag=0.8deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+[VRRange][Handling] Weapon_Sniper: hands=2 via Near-Far Interactor (NearFarInteractor) blend=1.00 sag=0.8deg lag=0.0cm recoil pitch=0.0deg yaw=0.0deg instability=0.00 handSpeed=0.00m/s
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+[VRRange][Test] hand penetration report:
+skin offsets: R palm 15.8 mm / back 12.1 mm, L palm 15.8 mm / back 12.1 mm
+right interactor attach anchor relative to the controller: (0, 0, 0) mm, rotation (0, 0, 0) deg; free-pose reference = [Right InteractionAttachController] Attach Child
+Pistol primary: settled after 0.2 s extra; primary grip point 0.0 mm from the interactor attach anchor (0, 0, 0) mm
+Pistol primary shooting(R): max depth 0.3 mm, 0/9094 vertices inside (0.00 %), de-penetration push 11.7 mm (knuckle seat 11.7 mm along the grip; palm contact +0.6 mm along the palm normal on Contact_frame)
+Pistol primary shooting(R): solve 5.7 ms (palm 5.7 ms), 6 solves / 2 grasp solves so far, longest grasp stage 33.8 ms
+Pistol primary shooting(R): grasp Index rest: IK -16/56/36 deg, tip 0 mm from the trigger pad, pulled -11/56/44 deg 0 mm [j0:3@grip j1:3@grip j2:5@guardFront j3:6@frame]; Middle: IK 22/22/47 deg, tip 15 mm from its far-side target T(-24,-25,2) knuckle(33,-26,9) tip(-23,-29,16) [j0:9@grip j1:0@grip j2:-1@grip j3:-2@grip]; Ring: IK 14/22/16 deg, tip 30 mm from its far-side target T(-24,-42,-2) knuckle(33,-42,-1) tip(-17,-52,24) [j0:8@grip j1:1@grip j2:0@grip j3:-1@grip]; Little: IK -2/14/1 deg, tip 46 mm from its far-side target T(-24,-58,-5) knuckle(31,-56,-15) tip(2,-80,25) [j0:6@grip j1:5@grip j2:1@grip j3:-2@grip];  thumbT(25,19,38) base(24,24,-15) tip(21,19,39) Thumb: IK opp 38 spread 0.13 -15/0/0 deg, tip 1 mm from its target [j0:1@frame j1:1@frame j3:-1@slide]
+Pistol primary shooting(R): max depth outside the thenar/hypothenar compression zone 0.2 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+Pistol primary shooting(R): palm skin point 6.4 mm from the grip surface; authored anchor point 1.8 mm from the grip, skin point 11.7 mm from the anchor (de-penetration offset 11.7 mm), skin offset in use 15.8 mm
+Pistol primary shooting(R) Thumb tip: 8.6 mm from the nearest contact surface (curl 0.15, tip extra 0.00)
+Pistol primary shooting(R) Thumb joints: meta 13.2mm@frame prox 10.7mm@frame distal 10.1mm@frame tip 8.6mm@slide
+Pistol primary shooting(R) Middle tip: 7.7 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Pistol primary shooting(R) Middle joints: meta 27.7mm@grip prox 17.2mm@grip inter 8.8mm@grip distal 9.4mm@grip tip 7.7mm@grip
+Pistol primary shooting(R) Ring tip: 10.9 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Pistol primary shooting(R) Ring joints: meta 29.5mm@grip prox 17.1mm@grip inter 14.8mm@grip distal 9.2mm@grip tip 10.9mm@grip
+Pistol primary shooting(R) Little tip: 9.4 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Pistol primary shooting(R) Little joints: meta 29.1mm@grip prox 15.0mm@grip inter 14.0mm@grip distal 9.4mm@grip tip 9.4mm@grip
+Pistol primary shooting(R): wrist pitch -12.0 deg (+ above / − below the bore), back-of-hand roll -1.6 deg from outward, palm x 35 mm
+Pistol primary shooting(R): interactor attach now at (0, 0, 0) mm in controller space
+Pistol primary shooting(R): wrist 1.5 cm from the free hand's wrist (palm centre moved (-4, 3, -12) mm in controller space; knuckle line free (-0.08, -0.37, 0.93) vs held (-0.14, -0.23, 0.96), bore (0.00, -0.02, 1.00) in controller space, turned 9.0 deg)
+Pistol primary+support: settled after 0.2 s extra; primary grip point 0.0 mm from the interactor attach anchor (0, 0, 0) mm
+Pistol primary+support shooting(R): max depth 0.3 mm, 0/9094 vertices inside (0.00 %), de-penetration push 11.7 mm (knuckle seat 11.7 mm along the grip; palm contact +0.6 mm along the palm normal on Contact_frame)
+Pistol primary+support shooting(R): solve 5.6 ms (palm 5.6 ms), 13 solves / 5 grasp solves so far, longest grasp stage 33.8 ms
+Pistol primary+support shooting(R): grasp Index rest: IK -18/67/34 deg, tip 0 mm from the trigger pad, pulled -16/72/30 deg 0 mm [j0:3@grip j1:2@grip j2:3@guardBottom j3:3@guardBottom]; Middle: IK 22/22/47 deg, tip 15 mm from its far-side target T(-24,-25,2) knuckle(33,-26,9) tip(-23,-29,16) [j0:9@grip j1:0@grip j2:-1@grip j3:-1@grip]; Ring: IK 14/22/16 deg, tip 29 mm from its far-side target T(-24,-42,-2) knuckle(33,-42,-1) tip(-17,-52,24) [j0:8@grip j1:1@grip j2:0@grip j3:-1@grip]; Little: IK -2/14/1 deg, tip 46 mm from its far-side target T(-24,-58,-5) knuckle(31,-56,-15) tip(2,-80,25) [j0:6@grip j1:5@grip j2:1@grip j3:-1@grip];  thumbT(25,19,38) base(24,24,-14) tip(21,19,39) Thumb: IK opp 38 spread 0.13 -15/0/0 deg, tip 1 mm from its target [j0:1@frame j1:1@frame j3:-1@slide]
+Pistol primary+support shooting(R): max depth outside the thenar/hypothenar compression zone 0.2 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+Pistol primary+support shooting(R): palm skin point 6.4 mm from the grip surface; authored anchor point 1.8 mm from the grip, skin point 11.7 mm from the anchor (de-penetration offset 11.7 mm), skin offset in use 15.8 mm
+Pistol primary+support shooting(R) Thumb tip: 8.6 mm from the nearest contact surface (curl 0.15, tip extra 0.00)
+Pistol primary+support shooting(R) Thumb joints: meta 13.2mm@frame prox 10.7mm@frame distal 10.1mm@frame tip 8.6mm@slide
+Pistol primary+support shooting(R) Middle tip: 7.7 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Pistol primary+support shooting(R) Middle joints: meta 27.7mm@grip prox 17.2mm@grip inter 8.8mm@grip distal 9.4mm@grip tip 7.7mm@grip
+Pistol primary+support shooting(R) Ring tip: 10.8 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Pistol primary+support shooting(R) Ring joints: meta 29.5mm@grip prox 17.1mm@grip inter 14.8mm@grip distal 9.2mm@grip tip 10.8mm@grip
+Pistol primary+support shooting(R) Little tip: 9.4 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Pistol primary+support shooting(R) Little joints: meta 29.1mm@grip prox 15.0mm@grip inter 14.0mm@grip distal 9.4mm@grip tip 9.4mm@grip
+Pistol primary+support shooting(R): wrist pitch -12.0 deg (+ above / − below the bore), back-of-hand roll -1.6 deg from outward, palm x 35 mm
+Pistol primary+support shooting(R): interactor attach now at (0, 0, 0) mm in controller space
+Pistol primary+support shooting(R): wrist 1.6 cm from the free hand's wrist (palm centre moved (-4, 3, -12) mm in controller space; knuckle line free (-0.08, -0.37, 0.93) vs held (-0.14, -0.21, 0.97), bore (0.00, -0.01, 1.00) in controller space, turned 9.7 deg)
+Pistol primary+support support(L): max depth 4.2 mm, 46/9091 vertices inside (0.51 %), de-penetration push 4.9 mm (palm contact +4.9 mm along the palm normal on Contact_grip)
+Pistol primary+support support(L): solve 11.4 ms (palm 11.4 ms), 4 solves / 4 grasp solves so far, longest grasp stage 49.9 ms
+Pistol primary+support support(L): grasp Index: 7/42/13 deg, wrap gap 4 mm [j0:2@other:Seg22 j1:0@other:Seg22 j2:1@other:Seg21 j3:-1@other:Seg21]; Middle: 22/8/20 deg, wrap gap 14 mm [j0:11@grip j1:2@other:Seg32 j2:-1@other:Seg32 j3:-1@other:Seg32]; Ring: 29/1/1 deg, wrap gap 25 mm [j0:14@grip j1:8@other:Seg32 j2:3@other:Seg32 j3:-1@other:Seg42]; Little: 33/8/6 deg, wrap gap 37 mm [j0:13@grip j1:16@grip j2:8@grip j3:-1@grip];  THUMB CANDIDATES o-45:start-inside o-38:start-inside o-30:start-inside o-23:start-inside o-15:start-inside o-8:start-inside o0:start-inside o8:start-inside o15:near tip(-28,-13,36) gap 9; o23:near tip(-34,-10,37) gap 14; o30:near tip(-43,-10,36) gap 21; o38:near tip(-51,-12,32) gap 24; o45:near tip(-60,-16,26) gap 28; o53:near tip(-68,-20,16) gap 34; o60:near tip(-53,-29,-49) gap 39; o68:near tip(-53,-26,-52) gap 42; o75:near tip(-53,-22,-56) gap 45;  Thumb [j0:-3@grip j1:-1@frame j3:-1@other:Seg12]: opp 15, 0/0/10 deg, 3 seg, tip 8.7 mm from the weapon
+Pistol primary+support support(L):   inside by volume: Contact_grip: 38 verts, max 4.2 mm; Contact_frame: 8 verts, max 1.8 mm | regions: thumb side 33, palm 13
+Pistol primary+support support(L): max depth outside the thenar/hypothenar compression zone 2.9 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+Pistol primary+support support(L): palm skin point 6.6 mm from the shooting hand surface; authored anchor point 1.8 mm from the grip, skin point 4.9 mm from the anchor (de-penetration offset 4.9 mm), skin offset in use 15.8 mm
+Pistol primary+support support(L) Middle tip: 7.5 mm from the nearest contact surface (curl 0.45, tip extra 0.00)
+Pistol primary+support support(L) Middle joints: meta 24.6mm@grip prox 34.6mm@grip inter 31.4mm@grip distal 27.5mm@grip tip 28.1mm@grip
+Pistol primary+support support(L) Ring tip: 7.3 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Pistol primary+support support(L) Ring joints: meta 27.9mm@grip prox 32.8mm@grip inter 27.0mm@grip distal 23.8mm@grip tip 22.9mm@grip
+Pistol primary+support support(L) Little tip: 7.5 mm from the nearest contact surface (curl 0.60, tip extra 0.00)
+Pistol primary+support support(L) Little joints: meta 27.2mm@grip prox 27.7mm@grip inter 25.4mm@grip distal 16.6mm@grip tip 7.5mm@grip
+Pistol primary+support support(L): wrist pitch -11.9 deg (+ above / − below the bore), back-of-hand roll 6.0 deg from outward, palm x -38 mm
+Rifle primary: settled after 0.2 s extra; primary grip point 0.0 mm from the interactor attach anchor (0, 0, 0) mm
+Rifle primary shooting(R): max depth 2.1 mm, 97/9094 vertices inside (1.07 %), de-penetration push 16.8 mm (knuckle seat 16.3 mm along the grip; palm contact -3.8 mm along the palm normal on Contact_grip)
+Rifle primary shooting(R): solve 6.6 ms (palm 6.6 ms), 19 solves / 7 grasp solves so far, longest grasp stage 33.8 ms
+Rifle primary shooting(R): grasp Index rest: IK -14/72/53 deg, tip 4 mm from the trigger pad, pulled -14/72/53 deg 8 mm [j0:3@grip j1:-1@guardBottom j2:-3@guardBottom j3:-3@guardBottom]; Middle: IK 25/39/50 deg, tip 2 mm from its far-side target T(-20,-37,3) knuckle(27,-42,14) tip(-21,-37,5) [j0:8@grip j1:1@grip j2:0@grip j3:-1@grip]; Ring: IK 22/30/24 deg, tip 13 mm from its far-side target T(-20,-53,-4) knuckle(28,-55,1) tip(-22,-60,6) [j0:9@grip j1:1@grip j2:1@grip j3:-1@grip]; Little: IK 6/22/10 deg, tip 29 mm from its far-side target T(-20,-68,-11) knuckle(26,-66,-15) tip(-10,-88,7) [j0:7@grip j1:3@grip j2:-1@grip j3:-1@grip];  thumbT(20,-3,58) base(21,14,0) tip(14,4,52) Thumb: IK opp 35 spread 0.49 -5/-2/-1 deg, tip 10 mm from its target [j0:3@grip j1:2@lowerRear j3:-1@ownFinger]
+Rifle primary shooting(R):   inside by volume: Contact_guardBottom: 88 verts, max 2.1 mm; Contact_grip: 9 verts, max 1.1 mm | regions: fingers 88, little side 9
+Rifle primary shooting(R): max depth outside the thenar/hypothenar compression zone 2.1 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+Rifle primary shooting(R): palm skin point 6.2 mm from the grip surface; authored anchor point 6.8 mm from the grip, skin point 16.8 mm from the anchor (de-penetration offset 16.8 mm), skin offset in use 15.8 mm
+Rifle primary shooting(R) Thumb tip: 9.9 mm from the nearest contact surface (curl 0.15, tip extra 0.00)
+Rifle primary shooting(R) Thumb joints: meta 14.1mm@grip prox 12.8mm@lowerRear distal 17.0mm@triggerArea tip 9.9mm@magwell
+Rifle primary shooting(R) Middle tip: 9.6 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Rifle primary shooting(R) Middle joints: meta 22.8mm@grip prox 17.0mm@grip inter 16.9mm@grip distal 10.2mm@grip tip 9.6mm@grip
+Rifle primary shooting(R) Ring tip: 10.2 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Rifle primary shooting(R) Ring joints: meta 25.8mm@grip prox 17.3mm@grip inter 15.4mm@grip distal 9.8mm@grip tip 10.2mm@grip
+Rifle primary shooting(R) Little tip: 7.3 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Rifle primary shooting(R) Little joints: meta 24.4mm@grip prox 15.8mm@grip inter 12.6mm@grip distal 7.7mm@grip tip 7.3mm@grip
+Rifle primary shooting(R): wrist pitch -23.0 deg (+ above / − below the bore), back-of-hand roll -4.4 deg from outward, palm x 32 mm
+Rifle primary shooting(R): interactor attach now at (0, 0, 0) mm in controller space
+Rifle primary shooting(R): wrist 2.7 cm from the free hand's wrist (palm centre moved (-7, 13, -12) mm in controller space; knuckle line free (-0.08, -0.37, 0.93) vs held (-0.18, -0.70, 0.69), bore (0.01, -0.39, 0.92) in controller space, turned 24.6 deg)
+Rifle primary+support: settled after 0.2 s extra; primary grip point 0.0 mm from the interactor attach anchor (0, 0, 0) mm
+Rifle primary+support shooting(R): max depth 2.1 mm, 92/9094 vertices inside (1.01 %), de-penetration push 16.8 mm (knuckle seat 16.3 mm along the grip; palm contact -3.8 mm along the palm normal on Contact_grip)
+Rifle primary+support shooting(R): solve 6.6 ms (palm 6.6 ms), 26 solves / 10 grasp solves so far, longest grasp stage 33.8 ms
+Rifle primary+support shooting(R): grasp Index rest: IK -14/72/52 deg, tip 4 mm from the trigger pad, pulled -14/72/52 deg 8 mm [j0:3@grip j1:-1@guardBottom j2:-3@guardBottom j3:-3@guardBottom]; Middle: IK 26/39/50 deg, tip 2 mm from its far-side target T(-20,-37,3) knuckle(27,-42,14) tip(-21,-37,5) [j0:8@grip j1:1@grip j2:0@grip j3:-2@grip]; Ring: IK 23/30/24 deg, tip 13 mm from its far-side target T(-20,-53,-4) knuckle(28,-55,1) tip(-22,-60,6) [j0:9@grip j1:1@grip j2:1@grip j3:-1@grip]; Little: IK 6/22/10 deg, tip 29 mm from its far-side target T(-20,-68,-11) knuckle(26,-66,-15) tip(-10,-88,7) [j0:7@grip j1:3@grip j2:-1@grip j3:-1@grip];  thumbT(20,-3,58) base(21,14,0) tip(14,4,52) Thumb: IK opp 35 spread 0.49 -5/-2/-1 deg, tip 10 mm from its target [j0:3@grip j1:2@lowerRear j3:-1@ownFinger]
+Rifle primary+support shooting(R):   inside by volume: Contact_guardBottom: 83 verts, max 2.1 mm; Contact_grip: 9 verts, max 1.1 mm | regions: fingers 83, little side 9
+Rifle primary+support shooting(R): max depth outside the thenar/hypothenar compression zone 2.1 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+Rifle primary+support shooting(R): palm skin point 6.2 mm from the grip surface; authored anchor point 6.8 mm from the grip, skin point 16.8 mm from the anchor (de-penetration offset 16.8 mm), skin offset in use 15.8 mm
+Rifle primary+support shooting(R) Thumb tip: 9.9 mm from the nearest contact surface (curl 0.15, tip extra 0.00)
+Rifle primary+support shooting(R) Thumb joints: meta 14.1mm@grip prox 12.8mm@lowerRear distal 17.0mm@triggerArea tip 9.9mm@magwell
+Rifle primary+support shooting(R) Middle tip: 9.7 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Rifle primary+support shooting(R) Middle joints: meta 22.8mm@grip prox 17.0mm@grip inter 16.6mm@grip distal 10.1mm@grip tip 9.7mm@grip
+Rifle primary+support shooting(R) Ring tip: 10.3 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Rifle primary+support shooting(R) Ring joints: meta 25.8mm@grip prox 17.3mm@grip inter 15.2mm@grip distal 9.4mm@grip tip 10.3mm@grip
+Rifle primary+support shooting(R) Little tip: 7.3 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Rifle primary+support shooting(R) Little joints: meta 24.4mm@grip prox 15.8mm@grip inter 12.6mm@grip distal 7.7mm@grip tip 7.3mm@grip
+Rifle primary+support shooting(R): wrist pitch -23.0 deg (+ above / − below the bore), back-of-hand roll -4.4 deg from outward, palm x 32 mm
+Rifle primary+support shooting(R): interactor attach now at (0, 0, 0) mm in controller space
+Rifle primary+support shooting(R): wrist 1.7 cm from the free hand's wrist (palm centre moved (-7, 8, -16) mm in controller space; knuckle line free (-0.08, -0.37, 0.93) vs held (-0.19, -0.40, 0.90), bore (0.00, -0.02, 1.00) in controller space, turned 6.8 deg)
+Rifle primary+support support(L): max depth 0.0 mm, 0/9091 vertices inside (0.00 %), de-penetration push 3.4 mm (palm contact +3.4 mm along the palm normal on Contact_handguardRail)
+Rifle primary+support support(L): solve 5.0 ms (palm 5.0 ms), 8 solves / 8 grasp solves so far, longest grasp stage 49.9 ms
+Rifle primary+support support(L): grasp Index: 24/12/55 deg, wrap gap 5 mm [j0:5@handguardRail j1:4@handguardBand j2:4@handguardBand j3:-1@handguardBand]; Middle: 42/14/23 deg, wrap gap 17 mm [j0:11@handguardRail j1:11@handguardBand j2:2@handguardBand j3:-1@handguardCore]; Ring: 59/2/3 deg, wrap gap 37 mm [j0:17@handguardRail j1:16@handguardBand j2:5@handguardBand j3:-1@handguardBand]; Little: 64/1/1 deg, wrap gap 49 mm [j0:18@handguardRail j1:20@handguardBand j2:11@handguardBand j3:-1@handguardBand];  THUMB CANDIDATES o-45:start-inside o-38:start-inside o-30:start-inside o-23:start-inside o-15:start-inside o-8:start-inside o0:start-inside o8:start-inside o15:start-inside o23:start-inside o30:far tip(36,37,363) gap 18; o38:far tip(40,28,360) gap 27; o45:far tip(43,19,356) gap 36; o53:far tip(45,9,350) gap 44; o60:far tip(13,-7,293) gap 40; o68:far tip(9,-10,292) gap 43; o75:far tip(4,-12,292) gap 45;  Thumb [j0:0@handguardRail j1:-4@handguardRail j3:-1@ownFinger]: opp 30, 2/0/1 deg, 3 seg, tip 18.0 mm from the weapon
+Rifle primary+support support(L): max depth outside the thenar/hypothenar compression zone 0.0 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+Rifle primary+support support(L): palm skin point 7.6 mm from the grip surface; authored anchor point 4.6 mm from the grip, skin point 3.4 mm from the anchor (de-penetration offset 3.4 mm), skin offset in use 15.8 mm
+Rifle primary+support support(L) Middle tip: 8.3 mm from the nearest contact surface (curl 0.45, tip extra 0.00)
+Rifle primary+support support(L) Middle joints: meta 22.5mm@handguardRail prox 34.5mm@handguardBand inter 20.0mm@handguardBand distal 11.1mm@handguardBand tip 8.3mm@handguardBand
+Rifle primary+support support(L) Ring tip: 7.5 mm from the nearest contact surface (curl 0.45, tip extra 0.00)
+Rifle primary+support support(L) Ring joints: meta 23.7mm@handguardRail prox 38.2mm@handguardBand inter 24.7mm@handguardBand distal 13.8mm@handguardBand tip 7.5mm@handguardBand
+Rifle primary+support support(L) Little tip: 7.4 mm from the nearest contact surface (curl 0.45, tip extra 0.00)
+Rifle primary+support support(L) Little joints: meta 22.6mm@handguardRail prox 38.2mm@handguardBand inter 29.2mm@handguardBand distal 20.3mm@handguardBand tip 7.4mm@handguardBand
+Rifle primary+support support(L): wrist pitch 25.8 deg (+ above / − below the bore), back-of-hand roll -72.6 deg from outward, palm x 18 mm
+Rifle primary+support support(L): palm skin 35 mm below the Contact_handguardRail centre
+SMG primary: settled after 0.2 s extra; primary grip point 0.0 mm from the interactor attach anchor (0, 0, 0) mm
+SMG primary shooting(R): max depth 0.0 mm, 0/9094 vertices inside (0.00 %), de-penetration push 24.0 mm (knuckle seat 23.1 mm along the grip; palm contact -6.3 mm along the palm normal on Contact_grip)
+SMG primary shooting(R): solve 2.9 ms (palm 2.9 ms), 32 solves / 12 grasp solves so far, longest grasp stage 33.8 ms
+SMG primary shooting(R): grasp Index rest: IK -15/84/48 deg, tip 0 mm from the trigger pad, pulled -6/84/56 deg 0 mm [j0:2@grip j1:3@grip j2:9@grip j3:-3@grip]; Middle: IK 22/40/57 deg, tip 0 mm from its far-side target T(-22,64,11) knuckle(25,64,19) tip(-22,65,11) [j0:8@grip j1:2@grip j2:6@grip j3:-1@grip]; Ring: IK 30/31/23 deg, tip 4 mm from its far-side target T(-22,47,11) knuckle(25,47,12) tip(-24,46,10) [j0:8@grip j1:-1@grip j2:-1@grip j3:-1@grip]; Little: IK 40/11/11 deg, tip 3 mm from its far-side target T(-22,30,11) knuckle(24,30,2) tip(-21,28,9) [j0:7@grip j1:-1@grip j2:2@grip j3:0@grip];  thumbT(18,97,40) base(22,100,-10) tip(22,98,43) Thumb: IK opp 47 spread 0.00 -1/-9/0 deg, tip 5 mm from its target [j0:-1@receiver j1:-1@receiver j3:-1@receiver]
+SMG primary shooting(R): max depth outside the thenar/hypothenar compression zone 0.0 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+SMG primary shooting(R): palm skin point 6.1 mm from the grip surface; authored anchor point 7.4 mm from the grip, skin point 24.0 mm from the anchor (de-penetration offset 24.0 mm), skin offset in use 15.8 mm
+SMG primary shooting(R) Thumb tip: 10.0 mm from the nearest contact surface (curl 0.15, tip extra 0.00)
+SMG primary shooting(R) Thumb joints: meta 15.6mm@grip prox 8.8mm@receiver distal 8.2mm@receiver tip 10.0mm@receiver
+SMG primary shooting(R) Middle tip: 8.8 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+SMG primary shooting(R) Middle joints: meta 23.0mm@grip prox 16.3mm@grip inter 18.0mm@grip distal 16.9mm@grip tip 8.8mm@grip
+SMG primary shooting(R) Ring tip: 11.3 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+SMG primary shooting(R) Ring joints: meta 26.0mm@grip prox 16.6mm@grip inter 11.2mm@grip distal 9.8mm@grip tip 11.3mm@grip
+SMG primary shooting(R) Little tip: 8.7 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+SMG primary shooting(R) Little joints: meta 24.5mm@grip prox 15.3mm@grip inter 13.6mm@grip distal 11.1mm@grip tip 8.7mm@grip
+SMG primary shooting(R): wrist pitch 0.0 deg (+ above / − below the bore), back-of-hand roll 0.0 deg from outward, palm x 30 mm
+SMG primary shooting(R): interactor attach now at (0, 0, 0) mm in controller space
+SMG primary shooting(R): wrist 2.8 cm from the free hand's wrist (palm centre moved (-7, 4, -25) mm in controller space; knuckle line free (-0.08, -0.37, 0.93) vs held (-0.22, -0.16, 0.96), bore (-0.01, -0.17, 0.99) in controller space, turned 14.4 deg)
+SMG primary+support: settled after 0.2 s extra; primary grip point 0.0 mm from the interactor attach anchor (0, 0, 0) mm
+SMG primary+support shooting(R): max depth 0.7 mm, 2/9094 vertices inside (0.02 %), de-penetration push 24.0 mm (knuckle seat 23.1 mm along the grip; palm contact -6.3 mm along the palm normal on Contact_grip)
+SMG primary+support shooting(R): solve 2.8 ms (palm 2.8 ms), 39 solves / 15 grasp solves so far, longest grasp stage 33.8 ms
+SMG primary+support shooting(R): grasp Index rest: IK -11/80/59 deg, tip 0 mm from the trigger pad, pulled -3/82/64 deg 0 mm [j0:2@grip j1:2@grip j2:8@grip j3:-5@grip]; Middle: IK 22/40/58 deg, tip 0 mm from its far-side target T(-22,64,11) knuckle(25,64,19) tip(-21,65,11) [j0:8@grip j1:2@grip j2:6@grip j3:-1@grip]; Ring: IK 28/32/24 deg, tip 3 mm from its far-side target T(-22,47,11) knuckle(25,47,12) tip(-23,46,10) [j0:8@grip j1:-1@grip j2:-1@grip j3:-1@grip]; Little: IK 38/12/12 deg, tip 3 mm from its far-side target T(-22,30,11) knuckle(24,30,2) tip(-21,27,10) [j0:7@grip j1:-1@grip j2:3@grip j3:0@grip];  thumbT(18,97,40) base(22,102,-11) tip(22,101,42) Thumb: IK opp 48 spread 0.00 -5/-2/-11 deg, tip 6 mm from its target [j0:-2@receiver j1:-1@receiver j3:-1@receiver]
+SMG primary+support shooting(R):   inside by volume: Contact_grip: 2 verts, max 0.7 mm | regions: palm 2
+SMG primary+support shooting(R): max depth outside the thenar/hypothenar compression zone 0.7 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+SMG primary+support shooting(R): palm skin point 6.1 mm from the grip surface; authored anchor point 7.4 mm from the grip, skin point 24.0 mm from the anchor (de-penetration offset 24.0 mm), skin offset in use 15.8 mm
+SMG primary+support shooting(R) Thumb tip: 8.7 mm from the nearest contact surface (curl 0.15, tip extra 0.00)
+SMG primary+support shooting(R) Thumb joints: meta 15.6mm@grip prox 7.6mm@receiver distal 9.2mm@receiver tip 8.7mm@receiver
+SMG primary+support shooting(R) Middle tip: 8.6 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+SMG primary+support shooting(R) Middle joints: meta 23.0mm@grip prox 16.3mm@grip inter 18.0mm@grip distal 16.9mm@grip tip 8.6mm@grip
+SMG primary+support shooting(R) Ring tip: 10.5 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+SMG primary+support shooting(R) Ring joints: meta 26.0mm@grip prox 16.6mm@grip inter 11.7mm@grip distal 9.9mm@grip tip 10.5mm@grip
+SMG primary+support shooting(R) Little tip: 8.6 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+SMG primary+support shooting(R) Little joints: meta 24.5mm@grip prox 15.3mm@grip inter 14.1mm@grip distal 11.6mm@grip tip 8.6mm@grip
+SMG primary+support shooting(R): wrist pitch 0.0 deg (+ above / − below the bore), back-of-hand roll 0.0 deg from outward, palm x 30 mm
+SMG primary+support shooting(R): interactor attach now at (0, 0, 0) mm in controller space
+SMG primary+support shooting(R): wrist 3.4 cm from the free hand's wrist (palm centre moved (-7, 0, -25) mm in controller space; knuckle line free (-0.08, -0.37, 0.93) vs held (-0.21, -0.01, 0.98), bore (0.00, -0.01, 1.00) in controller space, turned 22.2 deg)
+SMG primary+support support(L): max depth 2.9 mm, 21/9091 vertices inside (0.23 %), de-penetration push 1.2 mm (palm contact +1.2 mm along the palm normal on Contact_grip)
+SMG primary+support support(L): solve 8.8 ms (palm 8.8 ms), 14 solves / 11 grasp solves so far, longest grasp stage 49.9 ms
+SMG primary+support support(L): grasp Index: 7/25/31 deg, wrap gap 3 mm [j0:3@other:Seg32 j1:0@other:Seg32 j2:1@other:Seg21 j3:-1@other:Seg21]; Middle: 22/17/6 deg, wrap gap 10 mm [j0:9@other:Seg32 j1:1@other:Seg42 j2:-1@other:Seg31 j3:0@other:Seg31]; Ring: 33/1/2 deg, wrap gap 17 mm [j0:15@other:Seg42 j1:3@other:Seg42 j2:0@other:Seg42 j3:-1@other:Seg41]; Little: 26/4/2 deg, wrap gap 44 mm [j0:14@grip j1:18@grip j2:11@magazine j3:-1@magazine];  THUMB CANDIDATES o-45:start-inside o-38:start-inside o-30:start-inside o-23:start-inside o-15:start-inside o-8:start-inside o0:start-inside o8:start-inside o15:start-inside o23:start-inside o30:near tip(-41,71,29) gap 11; o38:near tip(-50,68,25) gap 18; o45:near tip(-58,64,19) gap 26; o53:near tip(-66,61,9) gap 33; o60:near tip(-48,51,-55) gap 40; o68:near tip(-48,54,-59) gap 42; o75:near tip(-47,58,-63) gap 45;  Thumb [j0:-3@grip j1:-3@other:Seg22 j3:-3@other:Seg22]: opp 30, 0/0/0 deg, 3 seg, tip 11.1 mm from the weapon
+SMG primary+support support(L):   inside by volume: Contact_grip: 21 verts, max 2.9 mm | regions: thumb side 16, palm 5
+SMG primary+support support(L): max depth outside the thenar/hypothenar compression zone 2.5 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+SMG primary+support support(L): palm skin point 6.5 mm from the shooting hand surface; authored anchor point 5.4 mm from the grip, skin point 1.2 mm from the anchor (de-penetration offset 1.2 mm), skin offset in use 15.8 mm
+SMG primary+support support(L) Middle tip: 9.2 mm from the nearest contact surface (curl 0.45, tip extra 0.00)
+SMG primary+support support(L) Middle joints: meta 24.5mm@grip prox 34.3mm@grip inter 27.0mm@grip distal 23.4mm@grip tip 29.5mm@grip
+SMG primary+support support(L) Ring tip: 8.2 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+SMG primary+support support(L) Ring joints: meta 30.4mm@grip prox 32.2mm@grip inter 29.8mm@grip distal 21.5mm@magazine tip 22.8mm@magazine
+SMG primary+support support(L) Little tip: 7.2 mm from the nearest contact surface (curl 0.60, tip extra 0.00)
+SMG primary+support support(L) Little joints: meta 30.8mm@grip prox 26.7mm@grip inter 30.8mm@magazine distal 19.9mm@magazine tip 7.2mm@magazine
+SMG primary+support support(L): wrist pitch -11.9 deg (+ above / − below the bore), back-of-hand roll 6.6 deg from outward, palm x -33 mm
+AKM primary: settled after 0.2 s extra; primary grip point 0.0 mm from the interactor attach anchor (0, 0, 0) mm
+AKM primary shooting(R): max depth 6.4 mm, 81/9094 vertices inside (0.89 %), de-penetration push 29.5 mm (knuckle seat 29.1 mm along the grip; palm contact -4.8 mm along the palm normal on Contact_receiverRear)
+AKM primary shooting(R): solve 5.8 ms (palm 5.8 ms), 45 solves / 17 grasp solves so far, longest grasp stage 33.8 ms
+AKM primary shooting(R): grasp Index rest: IK -17/52/51 deg, tip 5 mm from the trigger pad, pulled -13/51/50 deg 7 mm [j0:3@grip j1:1@guardBottom j2:-2@guardBottom j3:-3@guardBottom]; Middle: IK 20/33/53 deg, tip 4 mm from its far-side target T(-21,-31,-1) knuckle(29,-33,4) tip(-22,-33,2) [j0:8@grip j1:0@grip j2:3@grip j3:-1@grip]; Ring: IK 22/22/28 deg, tip 11 mm from its far-side target T(-21,-48,-9) knuckle(29,-47,-9) tip(-22,-54,0) [j0:9@grip j1:-1@grip j2:1@grip j3:-1@grip]; Little: IK 4/16/17 deg, tip 29 mm from its far-side target T(-21,-63,-16) knuckle(28,-58,-26) tip(-7,-83,-1) [j0:7@grip j1:3@grip j2:-1@grip j3:-1@grip];  thumbT(22,27,51) base(27,22,-11) tip(25,24,42) Thumb: IK opp 48 spread 0.50 -6/-14/-6 deg, tip 11 mm from its target [j0:-5@receiverRear j1:0@triggerArea j3:-2@triggerArea]
+AKM primary shooting(R):   inside by volume: Contact_receiverRear: 42 verts, max 6.4 mm; Contact_guardBottom: 20 verts, max 2.8 mm; Contact_grip: 19 verts, max 1.5 mm | regions: thumb side 33, fingers 20, little side 19, palm 9
+AKM primary shooting(R): max depth outside the thenar/hypothenar compression zone 3.4 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+AKM primary shooting(R): palm skin point 6.0 mm from the grip surface; authored anchor point 5.2 mm from the grip, skin point 29.5 mm from the anchor (de-penetration offset 29.5 mm), skin offset in use 15.8 mm
+AKM primary shooting(R) Thumb tip: 11.0 mm from the nearest contact surface (curl 0.15, tip extra 0.00)
+AKM primary shooting(R) Thumb joints: meta 4.3mm@receiverRear prox 8.8mm@receiverRear distal 9.0mm@triggerArea tip 11.0mm@triggerArea
+AKM primary shooting(R) Middle tip: 9.7 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+AKM primary shooting(R) Middle joints: meta 22.6mm@grip prox 16.8mm@grip inter 16.4mm@grip distal 11.9mm@grip tip 9.7mm@grip
+AKM primary shooting(R) Ring tip: 9.3 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+AKM primary shooting(R) Ring joints: meta 25.7mm@grip prox 17.1mm@grip inter 12.3mm@grip distal 9.9mm@grip tip 9.3mm@grip
+AKM primary shooting(R) Little tip: 7.2 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+AKM primary shooting(R) Little joints: meta 24.2mm@grip prox 15.6mm@grip inter 11.4mm@grip distal 7.3mm@grip tip 7.2mm@grip
+AKM primary shooting(R): wrist pitch -23.0 deg (+ above / − below the bore), back-of-hand roll -4.4 deg from outward, palm x 34 mm
+AKM primary shooting(R): interactor attach now at (0, 0, 0) mm in controller space
+AKM primary shooting(R): wrist 3.6 cm from the free hand's wrist (palm centre moved (-5, 22, -21) mm in controller space; knuckle line free (-0.08, -0.37, 0.93) vs held (-0.20, -0.68, 0.71), bore (0.00, -0.36, 0.93) in controller space, turned 23.0 deg)
+AKM primary+support: settled after 0.2 s extra; primary grip point 0.0 mm from the interactor attach anchor (0, 0, 0) mm
+AKM primary+support shooting(R): max depth 6.4 mm, 85/9094 vertices inside (0.93 %), de-penetration push 29.5 mm (knuckle seat 29.1 mm along the grip; palm contact -4.8 mm along the palm normal on Contact_receiverRear)
+AKM primary+support shooting(R): solve 5.7 ms (palm 5.7 ms), 51 solves / 20 grasp solves so far, longest grasp stage 33.8 ms
+AKM primary+support shooting(R): grasp Index rest: IK -17/52/52 deg, tip 5 mm from the trigger pad, pulled -13/51/51 deg 8 mm [j0:2@grip j1:1@guardBottom j2:-2@guardBottom j3:-3@guardBottom]; Middle: IK 21/29/62 deg, tip 4 mm from its far-side target T(-21,-31,-1) knuckle(29,-34,4) tip(-21,-33,2) [j0:8@grip j1:0@grip j2:3@grip j3:-1@grip]; Ring: IK 22/22/28 deg, tip 11 mm from its far-side target T(-21,-48,-9) knuckle(29,-47,-9) tip(-22,-54,0) [j0:8@grip j1:-1@grip j2:1@grip j3:-1@grip]; Little: IK 4/16/16 deg, tip 29 mm from its far-side target T(-21,-63,-16) knuckle(28,-58,-26) tip(-7,-83,-1) [j0:7@grip j1:3@grip j2:-2@grip j3:-1@grip];  thumbT(22,27,51) base(27,22,-11) tip(25,24,42) Thumb: IK opp 48 spread 0.50 -6/-14/-5 deg, tip 11 mm from its target [j0:-5@receiverRear j1:0@triggerArea j3:-2@triggerArea]
+AKM primary+support shooting(R):   inside by volume: Contact_receiverRear: 42 verts, max 6.4 mm; Contact_grip: 23 verts, max 1.6 mm; Contact_guardBottom: 20 verts, max 2.9 mm | regions: thumb side 33, little side 23, fingers 20, palm 9
+AKM primary+support shooting(R): max depth outside the thenar/hypothenar compression zone 3.4 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+AKM primary+support shooting(R): palm skin point 6.0 mm from the grip surface; authored anchor point 5.2 mm from the grip, skin point 29.5 mm from the anchor (de-penetration offset 29.5 mm), skin offset in use 15.8 mm
+AKM primary+support shooting(R) Thumb tip: 11.2 mm from the nearest contact surface (curl 0.15, tip extra 0.00)
+AKM primary+support shooting(R) Thumb joints: meta 4.3mm@receiverRear prox 8.8mm@receiverRear distal 9.0mm@triggerArea tip 11.2mm@triggerArea
+AKM primary+support shooting(R) Middle tip: 8.5 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+AKM primary+support shooting(R) Middle joints: meta 22.6mm@grip prox 16.8mm@grip inter 15.9mm@grip distal 12.9mm@grip tip 8.5mm@grip
+AKM primary+support shooting(R) Ring tip: 9.2 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+AKM primary+support shooting(R) Ring joints: meta 25.7mm@grip prox 17.1mm@grip inter 12.3mm@grip distal 9.9mm@grip tip 9.2mm@grip
+AKM primary+support shooting(R) Little tip: 7.3 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+AKM primary+support shooting(R) Little joints: meta 24.2mm@grip prox 15.6mm@grip inter 11.4mm@grip distal 7.1mm@grip tip 7.3mm@grip
+AKM primary+support shooting(R): wrist pitch -23.0 deg (+ above / − below the bore), back-of-hand roll -4.4 deg from outward, palm x 34 mm
+AKM primary+support shooting(R): interactor attach now at (0, 0, 0) mm in controller space
+AKM primary+support shooting(R): wrist 3.0 cm from the free hand's wrist (palm centre moved (-5, 12, -28) mm in controller space; knuckle line free (-0.08, -0.37, 0.93) vs held (-0.20, -0.35, 0.91), bore (-0.01, 0.03, 1.00) in controller space, turned 7.2 deg)
+AKM primary+support support(L): max depth 0.8 mm, 1/9091 vertices inside (0.01 %), de-penetration push 12.1 mm (palm contact -12.1 mm along the palm normal on Contact_handguardLower)
+AKM primary+support support(L): solve 4.2 ms (palm 4.2 ms), 20 solves / 14 grasp solves so far, longest grasp stage 49.9 ms
+AKM primary+support support(L): grasp Index: 44/4/3 deg, wrap gap 3 mm [j0:2@handguardLower j1:1@handguardLower j2:0@handguardLower j3:-1@handguardUpper]; Middle: 51/2/3 deg, wrap gap 24 mm [j0:7@handguardLower j1:13@handguardLower j2:5@handguardUpper j3:-1@handguardUpper]; Ring: 59/2/2 deg, wrap gap 42 mm [j0:11@handguardLower j1:19@handguardLower j2:11@handguardLower j3:-1@handguardUpper]; Little: 70/2/3 deg, wrap gap 49 mm [j0:14@handguardLower j1:21@handguardLower j2:14@handguardLower j3:-1@handguardLower];  THUMB CANDIDATES o-45:near tip(-25,78,345) gap 8; o-38:near tip(-25,76,352) gap 8; o-30:start-inside o-23:start-inside o-15:start-inside o-8:start-inside o0:start-inside o8:start-inside o15:start-inside o23:start-inside o30:start-inside o38:far tip(33,26,377) gap 21; o45:far tip(36,18,374) gap 28; o53:far tip(38,8,368) gap 37; o60:far tip(6,-8,311) gap 39; o68:far tip(2,-11,310) gap 42; o75:near tip(-3,-14,310) gap 44;  Thumb [j0:2@handguardLower j1:-1@handguardLower j3:-1@ownFinger]: opp 38, 2/4/6 deg, 3 seg, tip 20.6 mm from the weapon
+AKM primary+support support(L):   inside by volume: Contact_handguardLower: 1 verts, max 0.8 mm | regions: palm 1
+AKM primary+support support(L): max depth outside the thenar/hypothenar compression zone 0.8 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+AKM primary+support support(L): palm skin point 3.2 mm from the grip surface; authored anchor point 14.6 mm from the grip, skin point 12.1 mm from the anchor (de-penetration offset 12.1 mm), skin offset in use 15.8 mm
+AKM primary+support support(L) Middle tip: 7.1 mm from the nearest contact surface (curl 0.45, tip extra 0.00)
+AKM primary+support support(L) Middle joints: meta 21.8mm@handguardLower prox 26.7mm@handguardLower inter 21.3mm@handguardLower distal 13.2mm@handguardUpper tip 7.1mm@handguardUpper
+AKM primary+support support(L) Ring tip: 7.2 mm from the nearest contact surface (curl 0.45, tip extra 0.00)
+AKM primary+support support(L) Ring joints: meta 27.4mm@handguardLower prox 30.3mm@handguardLower inter 30.9mm@handguardLower distal 20.0mm@handguardLower tip 7.2mm@handguardUpper
+AKM primary+support support(L) Little tip: 7.3 mm from the nearest contact surface (curl 0.45, tip extra 0.00)
+AKM primary+support support(L) Little joints: meta 30.5mm@handguardRear prox 30.3mm@handguardLower inter 33.0mm@handguardLower distal 22.3mm@handguardLower tip 7.3mm@handguardLower
+AKM primary+support support(L): wrist pitch 25.8 deg (+ above / − below the bore), back-of-hand roll -72.6 deg from outward, palm x 10 mm
+AKM primary+support support(L): palm skin 23 mm below the Contact_handguardLower centre
+Sniper primary: settled after 3.2 s extra; primary grip point 0.0 mm from the interactor attach anchor (0, 0, 0) mm
+Sniper primary shooting(R): max depth 2.6 mm, 24/9094 vertices inside (0.26 %), de-penetration push 11.6 mm (knuckle seat 9.8 mm along the grip; palm contact +6.1 mm along the palm normal on Contact_wrist)
+Sniper primary shooting(R): solve 7.3 ms (palm 7.3 ms), 57 solves / 22 grasp solves so far, longest grasp stage 39.1 ms
+Sniper primary shooting(R): grasp Index rest: IK -18/60/57 deg, tip 0 mm from the trigger pad, pulled -11/60/68 deg 0 mm [j0:-1@receiver j1:4@receiver j2:2@guardBottom j3:3@receiver]; Middle: IK 33/20/50 deg, tip 19 mm from its far-side target T(-24,-6,-344) knuckle(31,-19,-322) tip(-24,-11,-331) [j0:7@wrist j1:-2@guardBottom j2:-1@guardBottom j3:-1@wrist]; Ring: IK 30/31/27 deg, tip 20 mm from its far-side target T(-24,-6,-344) knuckle(32,-28,-338) tip(-16,-24,-344) [j0:8@wrist j1:12@wrist j2:9@wrist j3:-1@wrist]; Little: IK 30/35/9 deg, tip 36 mm from its far-side target T(-24,-6,-344) knuckle(31,-34,-357) tip(-8,-35,-358) [j0:8@wrist j1:14@wrist j2:12@wrist j3:-1@wrist];  thumbT(25,47,-312) base(32,53,-324) tip(30,34,-287) Thumb: IK opp 38 spread 1.00 -20/1/70 deg, tip 34 mm from its target [j0:5@receiver j1:-1@receiver j3:-1@receiver]
+Sniper primary shooting(R):   inside by volume: Contact_receiver: 24 verts, max 2.6 mm | regions: thumb side 13, palm 11
+Sniper primary shooting(R): max depth outside the thenar/hypothenar compression zone 2.6 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+Sniper primary shooting(R): palm skin point 5.8 mm from the grip surface; authored anchor point -1.6 mm from the grip, skin point 11.6 mm from the anchor (de-penetration offset 11.6 mm), skin offset in use 15.8 mm
+Sniper primary shooting(R) Thumb tip: 8.6 mm from the nearest contact surface (curl 0.15, tip extra 0.00)
+Sniper primary shooting(R) Thumb joints: meta 19.2mm@wrist prox 14.8mm@receiver distal 8.0mm@receiver tip 8.6mm@receiver
+Sniper primary shooting(R) Middle tip: 7.3 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Sniper primary shooting(R) Middle joints: meta 23.4mm@wrist prox 18.1mm@wrist inter 6.3mm@guardBottom distal 16.8mm@wrist tip 7.3mm@wrist
+Sniper primary shooting(R) Ring tip: 7.5 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Sniper primary shooting(R) Ring joints: meta 26.4mm@wrist prox 21.8mm@wrist inter 25.0mm@guardBottom distal 17.7mm@wrist tip 7.5mm@wrist
+Sniper primary shooting(R) Little tip: 7.3 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Sniper primary shooting(R) Little joints: meta 25.0mm@wrist prox 21.5mm@wrist inter 28.2mm@wrist distal 20.7mm@wrist tip 7.3mm@wrist
+Sniper primary shooting(R): wrist pitch -40.0 deg (+ above / − below the bore), back-of-hand roll -10.2 deg from outward, palm x 39 mm
+Sniper primary shooting(R): interactor attach now at (0, 0, 0) mm in controller space
+Sniper primary shooting(R): wrist 3.4 cm from the free hand's wrist (palm centre moved (2, 2, -9) mm in controller space; knuckle line free (-0.08, -0.37, 0.93) vs held (-0.28, -0.90, 0.33), bore (-0.03, -0.49, 0.87) in controller space, turned 48.4 deg)
+Sniper primary+support: settled after 0.2 s extra; primary grip point 0.0 mm from the interactor attach anchor (0, 0, 0) mm
+Sniper primary+support shooting(R): max depth 2.6 mm, 24/9094 vertices inside (0.26 %), de-penetration push 11.6 mm (knuckle seat 9.8 mm along the grip; palm contact +6.1 mm along the palm normal on Contact_wrist)
+Sniper primary+support shooting(R): solve 7.3 ms (palm 7.3 ms), 63 solves / 24 grasp solves so far, longest grasp stage 39.1 ms
+Sniper primary+support shooting(R): grasp Index rest: IK -21/64/50 deg, tip 0 mm from the trigger pad, pulled -15/64/56 deg 0 mm [j0:-1@receiver j1:5@receiver j2:0@guardBottom j3:3@guardBottom]; Middle: IK 38/22/32 deg, tip 10 mm from its far-side target T(-24,-6,-344) knuckle(31,-19,-322) tip(-27,-8,-334) [j0:7@wrist j1:0@guardBottom j2:2@wrist j3:-1@wrist]; Ring: IK 30/31/27 deg, tip 20 mm from its far-side target T(-24,-6,-344) knuckle(32,-28,-338) tip(-16,-24,-344) [j0:8@wrist j1:12@wrist j2:9@wrist j3:-1@wrist]; Little: IK 30/35/9 deg, tip 36 mm from its far-side target T(-24,-6,-344) knuckle(31,-34,-357) tip(-8,-35,-358) [j0:8@wrist j1:14@wrist j2:12@wrist j3:-1@wrist];  thumbT(25,47,-312) base(32,53,-324) tip(31,34,-287) Thumb: IK opp 38 spread 1.00 -20/0/70 deg, tip 35 mm from its target [j0:5@receiver j1:-1@receiver j3:-1@receiver]
+Sniper primary+support shooting(R):   inside by volume: Contact_receiver: 24 verts, max 2.6 mm | regions: thumb side 13, palm 11
+Sniper primary+support shooting(R): max depth outside the thenar/hypothenar compression zone 2.6 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+Sniper primary+support shooting(R): palm skin point 5.8 mm from the grip surface; authored anchor point -1.6 mm from the grip, skin point 11.6 mm from the anchor (de-penetration offset 11.6 mm), skin offset in use 15.8 mm
+Sniper primary+support shooting(R) Thumb tip: 9.1 mm from the nearest contact surface (curl 0.15, tip extra 0.00)
+Sniper primary+support shooting(R) Thumb joints: meta 19.2mm@wrist prox 14.9mm@receiver distal 8.5mm@receiver tip 9.1mm@receiver
+Sniper primary+support shooting(R) Middle tip: 7.9 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Sniper primary+support shooting(R) Middle joints: meta 23.4mm@wrist prox 18.1mm@wrist inter 9.1mm@guardBottom distal 11.2mm@wrist tip 7.9mm@wrist
+Sniper primary+support shooting(R) Ring tip: 7.5 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Sniper primary+support shooting(R) Ring joints: meta 26.4mm@wrist prox 21.8mm@wrist inter 25.0mm@guardBottom distal 17.7mm@wrist tip 7.5mm@wrist
+Sniper primary+support shooting(R) Little tip: 7.3 mm from the nearest contact surface (curl 0.50, tip extra 0.00)
+Sniper primary+support shooting(R) Little joints: meta 25.0mm@wrist prox 21.5mm@wrist inter 28.2mm@wrist distal 20.7mm@wrist tip 7.3mm@wrist
+Sniper primary+support shooting(R): wrist pitch -40.0 deg (+ above / − below the bore), back-of-hand roll -10.2 deg from outward, palm x 39 mm
+Sniper primary+support shooting(R): interactor attach now at (0, 0, 0) mm in controller space
+Sniper primary+support shooting(R): wrist 1.5 cm from the free hand's wrist (palm centre moved (2, -3, -9) mm in controller space; knuckle line free (-0.08, -0.37, 0.93) vs held (-0.29, -0.59, 0.75), bore (-0.03, 0.04, 1.00) in controller space, turned 20.2 deg)
+Sniper primary+support support(L): max depth 2.8 mm, 75/9091 vertices inside (0.82 %), de-penetration push 14.7 mm (palm contact -14.7 mm along the palm normal on Contact_forend)
+Sniper primary+support support(L): solve 0.9 ms (palm 0.9 ms), 27 solves / 17 grasp solves so far, longest grasp stage 49.9 ms
+Sniper primary+support support(L): grasp Index: 0/17/38 deg, wrap gap 1 mm [j0:-1@forend j1:-2@forend j2:1@forend j3:0@forend]; Middle: 31/16/23 deg, wrap gap 7 mm [j0:5@forend j1:4@forend j2:1@forend j3:-1@forend]; Ring: 53/2/2 deg, wrap gap 20 mm [j0:8@forend j1:10@forend j2:2@forend j3:-1@forend]; Little: 59/2/1 deg, wrap gap 31 mm [j0:7@forend j1:14@forend j2:11@forend j3:-1@forend];  THUMB CANDIDATES o-45:near tip(-22,60,143) gap 8; o-38:near tip(-22,60,155) gap 8; o-30:near tip(-23,58,162) gap 8; o-23:near tip(-23,55,170) gap 8; o-15:near tip(-23,52,178) gap 8; o-8:start-inside o0:start-inside o8:start-inside o15:start-inside o23:start-inside o30:start-inside o38:start-inside o45:far tip(17,0,187) gap 19; o53:far tip(21,-9,181) gap 29; o60:near tip(-3,-24,119) gap 37; o68:near tip(-7,-27,118) gap 40; o75:near tip(-11,-29,117) gap 43;  Thumb [j0:17@forend j1:0@ownFinger j3:-1@ownFinger]: opp 45, 4/4/6 deg, 2 seg, tip 19.4 mm from the weapon
+Sniper primary+support support(L):   inside by volume: Contact_forend: 75 verts, max 2.8 mm | regions: palm 71, fingers 2, thumb side 2
+Sniper primary+support support(L): max depth outside the thenar/hypothenar compression zone 2.8 mm, inside the other hand 0.0 mm, vertices forward of the muzzle 0
+Sniper primary+support support(L): palm skin point 2.3 mm from the grip surface; authored anchor point 15.0 mm from the grip, skin point 14.7 mm from the anchor (de-penetration offset 14.7 mm), skin offset in use 15.8 mm
+Sniper primary+support support(L) Middle tip: 9.6 mm from the nearest contact surface (curl 0.55, tip extra 0.00)
+Sniper primary+support support(L) Middle joints: meta 22.9mm@forend prox 19.7mm@forend inter 16.4mm@forend distal 9.8mm@forend tip 9.6mm@forend
+Sniper primary+support support(L) Ring tip: 8.0 mm from the nearest contact surface (curl 0.55, tip extra 0.00)
+Sniper primary+support support(L) Ring joints: meta 20.0mm@forend prox 24.0mm@forend inter 20.7mm@forend distal 11.1mm@forend tip 8.0mm@forend
+Sniper primary+support support(L) Little tip: 7.3 mm from the nearest contact surface (curl 0.55, tip extra 0.00)
+Sniper primary+support support(L) Little joints: meta 17.4mm@forend prox 24.8mm@forend inter 27.9mm@forend distal 19.6mm@forend tip 7.3mm@forend
+Sniper primary+support support(L): wrist pitch 22.6 deg (+ above / − below the bore), back-of-hand roll -70.5 deg from outward, palm x 0 mm
+Sniper primary+support support(L): palm skin 27 mm below the Contact_forend centre
+
+Saving results to: C:/Users/mohmd/AppData/LocalLow/UniversityProject/VR Shooting Range\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

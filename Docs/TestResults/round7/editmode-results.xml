@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="40" result="Passed" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 05:42:30Z" end-time="2026-12-03 05:42:32Z" duration="1.5093108">
+  <test-suite type="TestSuite" id="1000" name="VR Shooting Range" fullname="VR Shooting Range" runstate="Runnable" testcasecount="40" result="Passed" start-time="2026-12-03 05:42:30Z" end-time="2026-12-03 05:42:32Z" duration="1.509311" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1055" name="VRRange.Tests.EditMode.dll" fullname="M:/Games/VR-shooting-range-claude-determined-feynman-nc2t0l/VR-shooting-range-claude-determined-feynman-nc2t0l/Library/ScriptAssemblies/VRRange.Tests.EditMode.dll" runstate="Runnable" testcasecount="40" result="Passed" start-time="2026-12-03 05:42:30Z" end-time="2026-12-03 05:42:32Z" duration="1.504471" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="3944" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1056" name="VRRange" fullname="VRRange" runstate="Runnable" testcasecount="40" result="Passed" start-time="2026-12-03 05:42:30Z" end-time="2026-12-03 05:42:32Z" duration="1.504037" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1057" name="Tests" fullname="VRRange.Tests" runstate="Runnable" testcasecount="40" result="Passed" start-time="2026-12-03 05:42:30Z" end-time="2026-12-03 05:42:32Z" duration="1.503694" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1007" name="ArmoryWallTests" fullname="VRRange.Tests.ArmoryWallTests" classname="VRRange.Tests.ArmoryWallTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 05:42:30Z" end-time="2026-12-03 05:42:31Z" duration="0.682117" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1008" name="EveryWeaponHangsOnTheArmoryWallWithItsNamePlate" fullname="VRRange.Tests.ArmoryWallTests.EveryWeaponHangsOnTheArmoryWallWithItsNamePlate" methodname="EveryWeaponHangsOnTheArmoryWallWithItsNamePlate" classname="VRRange.Tests.ArmoryWallTests" runstate="Runnable" seed="510048092" result="Passed" start-time="2026-12-03 05:42:30Z" end-time="2026-12-03 05:42:30Z" duration="0.427895" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1009" name="TabletsBeltTraysAndTargetFacesAreInTheScene" fullname="VRRange.Tests.ArmoryWallTests.TabletsBeltTraysAndTargetFacesAreInTheScene" methodname="TabletsBeltTraysAndTargetFacesAreInTheScene" classname="VRRange.Tests.ArmoryWallTests" runstate="Runnable" seed="2075718384" result="Passed" start-time="2026-12-03 05:42:30Z" end-time="2026-12-03 05:42:31Z" duration="0.245824" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1010" name="BallisticsMathTests" fullname="VRRange.Tests.BallisticsMathTests" classname="VRRange.Tests.BallisticsMathTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.100554" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1015" name="CompensationAngleIsSmallAndPositive" fullname="VRRange.Tests.BallisticsMathTests.CompensationAngleIsSmallAndPositive" methodname="CompensationAngleIsSmallAndPositive" classname="VRRange.Tests.BallisticsMathTests" runstate="Runnable" seed="1747307494" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.000798" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1011" name="DropGrowsWithDistance" fullname="VRRange.Tests.BallisticsMathTests.DropGrowsWithDistance" methodname="DropGrowsWithDistance" classname="VRRange.Tests.BallisticsMathTests" runstate="Runnable" seed="2060120754" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.000566" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1013" name="IntegrationFallsUnderGravity" fullname="VRRange.Tests.BallisticsMathTests.IntegrationFallsUnderGravity" methodname="IntegrationFallsUnderGravity" classname="VRRange.Tests.BallisticsMathTests" runstate="Runnable" seed="1575500529" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.000296" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1014" name="SpreadStaysWithinCone" fullname="VRRange.Tests.BallisticsMathTests.SpreadStaysWithinCone" methodname="SpreadStaysWithinCone" classname="VRRange.Tests.BallisticsMathTests" runstate="Runnable" seed="361349815" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.001849" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1012" name="TimeOfFlightIsDistanceOverSpeed" fullname="VRRange.Tests.BallisticsMathTests.TimeOfFlightIsDistanceOverSpeed" methodname="TimeOfFlightIsDistanceOverSpeed" classname="VRRange.Tests.BallisticsMathTests" runstate="Runnable" seed="672820169" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.000139" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1016" name="BuildConfigurationTests" fullname="VRRange.Tests.BuildConfigurationTests" classname="VRRange.Tests.BuildConfigurationTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.016145" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1023" name="BuildModulesAreReported" fullname="VRRange.Tests.BuildConfigurationTests.BuildModulesAreReported" methodname="BuildModulesAreReported" classname="VRRange.Tests.BuildConfigurationTests" runstate="Runnable" seed="10451260" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.001501" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[VRRange] Build support in this editor: Android=False, Windows x64=True
+]]></output>
+            </test-case>
+            <test-case id="1018" name="InteractionProfilesCoverQuestAndPcHeadsets" fullname="VRRange.Tests.BuildConfigurationTests.InteractionProfilesCoverQuestAndPcHeadsets" methodname="InteractionProfilesCoverQuestAndPcHeadsets" classname="VRRange.Tests.BuildConfigurationTests" runstate="Runnable" seed="1983636034" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.001123" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1017" name="OpenXRLoaderIsEnabledForAndroidAndStandalone" fullname="VRRange.Tests.BuildConfigurationTests.OpenXRLoaderIsEnabledForAndroidAndStandalone" methodname="OpenXRLoaderIsEnabledForAndroidAndStandalone" classname="VRRange.Tests.BuildConfigurationTests" runstate="Runnable" seed="1187262267" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.000236" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1021" name="PlayerSettingsMatchBothTargets" fullname="VRRange.Tests.BuildConfigurationTests.PlayerSettingsMatchBothTargets" methodname="PlayerSettingsMatchBothTargets" classname="VRRange.Tests.BuildConfigurationTests" runstate="Runnable" seed="987100907" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.001921" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1019" name="QualityLevelsAreSplitPerPlatform" fullname="VRRange.Tests.BuildConfigurationTests.QualityLevelsAreSplitPerPlatform" methodname="QualityLevelsAreSplitPerPlatform" classname="VRRange.Tests.BuildConfigurationTests" runstate="Runnable" seed="442998609" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.002287" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1020" name="UrpPresetsDifferAsIntended" fullname="VRRange.Tests.BuildConfigurationTests.UrpPresetsDifferAsIntended" methodname="UrpPresetsDifferAsIntended" classname="VRRange.Tests.BuildConfigurationTests" runstate="Runnable" seed="1011727416" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.001921" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1022" name="WeaponExtraButtonsHaveFallbackBindingsForAllControllerFamilies" fullname="VRRange.Tests.BuildConfigurationTests.WeaponExtraButtonsHaveFallbackBindingsForAllControllerFamilies" methodname="WeaponExtraButtonsHaveFallbackBindingsForAllControllerFamilies" classname="VRRange.Tests.BuildConfigurationTests" runstate="Runnable" seed="1481855276" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.006084" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1024" name="ProjectIntegrityTests" fullname="VRRange.Tests.ProjectIntegrityTests" classname="VRRange.Tests.ProjectIntegrityTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:32Z" duration="0.693577" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1029" name="GeneratedMaterialsHaveShadersAndTextures" fullname="VRRange.Tests.ProjectIntegrityTests.GeneratedMaterialsHaveShadersAndTextures" methodname="GeneratedMaterialsHaveShadersAndTextures" classname="VRRange.Tests.ProjectIntegrityTests" runstate="Runnable" seed="1300974266" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.194215" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1030" name="SceneIsWiredCompletelyAndSanelyPlaced" fullname="VRRange.Tests.ProjectIntegrityTests.SceneIsWiredCompletelyAndSanelyPlaced" methodname="SceneIsWiredCompletelyAndSanelyPlaced" classname="VRRange.Tests.ProjectIntegrityTests" runstate="Runnable" seed="1780788141" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.428743" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1028" name="SettingsAssetsExist" fullname="VRRange.Tests.ProjectIntegrityTests.SettingsAssetsExist" methodname="SettingsAssetsExist" classname="VRRange.Tests.ProjectIntegrityTests" runstate="Runnable" seed="1514643841" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.001621" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1026" name="TargetProjectileAndFxPrefabsAreComplete" fullname="VRRange.Tests.ProjectIntegrityTests.TargetProjectileAndFxPrefabsAreComplete" methodname="TargetProjectileAndFxPrefabsAreComplete" classname="VRRange.Tests.ProjectIntegrityTests" runstate="Runnable" seed="257039770" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.009130" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1027" name="WeaponDefinitionsAreConsistent" fullname="VRRange.Tests.ProjectIntegrityTests.WeaponDefinitionsAreConsistent" methodname="WeaponDefinitionsAreConsistent" classname="VRRange.Tests.ProjectIntegrityTests" runstate="Runnable" seed="1238721543" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:31Z" duration="0.002417" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1025" name="WeaponPrefabsHaveEveryRequiredComponentAndReference" fullname="VRRange.Tests.ProjectIntegrityTests.WeaponPrefabsHaveEveryRequiredComponentAndReference" methodname="WeaponPrefabsHaveEveryRequiredComponentAndReference" classname="VRRange.Tests.ProjectIntegrityTests" runstate="Runnable" seed="1979101103" result="Passed" start-time="2026-12-03 05:42:31Z" end-time="2026-12-03 05:42:32Z" duration="0.055448" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1031" name="ScoringTests" fullname="VRRange.Tests.ScoringTests" classname="VRRange.Tests.ScoringTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.003695" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1041" name="AccuracyIsHitsOverShots" fullname="VRRange.Tests.ScoringTests.AccuracyIsHitsOverShots" methodname="AccuracyIsHitsOverShots" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="807017223" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000262" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1043" name="DistancePresetsSnapToNearest" fullname="VRRange.Tests.ScoringTests.DistancePresetsSnapToNearest" methodname="DistancePresetsSnapToNearest" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="850212925" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000320" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1042" name="GradesFollowScoreRatio" fullname="VRRange.Tests.ScoringTests.GradesFollowScoreRatio" methodname="GradesFollowScoreRatio" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="1931173655" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000188" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1040" name="MissHasNoNameOrPoints" fullname="VRRange.Tests.ScoringTests.MissHasNoNameOrPoints" methodname="MissHasNoNameOrPoints" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="1303261356" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000287" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1039" name="RingPointsMatchSpecification" fullname="VRRange.Tests.ScoringTests.RingPointsMatchSpecification" classname="VRRange.Tests.ScoringTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.001052" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1032" name="RingPointsMatchSpecification(0.0f,10)" fullname="VRRange.Tests.ScoringTests.RingPointsMatchSpecification(0.0f,10)" methodname="RingPointsMatchSpecification" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="1559612166" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000227" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1033" name="RingPointsMatchSpecification(0.049f,10)" fullname="VRRange.Tests.ScoringTests.RingPointsMatchSpecification(0.049f,10)" methodname="RingPointsMatchSpecification" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="39733905" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000057" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1034" name="RingPointsMatchSpecification(0.08f,8)" fullname="VRRange.Tests.ScoringTests.RingPointsMatchSpecification(0.08f,8)" methodname="RingPointsMatchSpecification" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="1412230515" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000039" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1035" name="RingPointsMatchSpecification(0.15f,5)" fullname="VRRange.Tests.ScoringTests.RingPointsMatchSpecification(0.15f,5)" methodname="RingPointsMatchSpecification" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="1513463943" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000040" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1036" name="RingPointsMatchSpecification(0.25f,2)" fullname="VRRange.Tests.ScoringTests.RingPointsMatchSpecification(0.25f,2)" methodname="RingPointsMatchSpecification" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="207949379" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000033" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1037" name="RingPointsMatchSpecification(0.29f,0)" fullname="VRRange.Tests.ScoringTests.RingPointsMatchSpecification(0.29f,0)" methodname="RingPointsMatchSpecification" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="1867327490" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000033" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1038" name="RingPointsMatchSpecification(1.0f,0)" fullname="VRRange.Tests.ScoringTests.RingPointsMatchSpecification(1.0f,0)" methodname="RingPointsMatchSpecification" classname="VRRange.Tests.ScoringTests" runstate="Runnable" seed="1055409425" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000030" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1044" name="TargetScoringTests" fullname="VRRange.Tests.TargetScoringTests" classname="VRRange.Tests.TargetScoringTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.002271" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1045" name="BullseyeKeepsTheOriginalRings" fullname="VRRange.Tests.TargetScoringTests.BullseyeKeepsTheOriginalRings" methodname="BullseyeKeepsTheOriginalRings" classname="VRRange.Tests.TargetScoringTests" runstate="Runnable" seed="2118672042" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000744" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1046" name="PrecisionIsTheSameRingsAtAThirdOfTheSizeWorthHalfAsMuchAgain" fullname="VRRange.Tests.TargetScoringTests.PrecisionIsTheSameRingsAtAThirdOfTheSizeWorthHalfAsMuchAgain" methodname="PrecisionIsTheSameRingsAtAThirdOfTheSizeWorthHalfAsMuchAgain" classname="VRRange.Tests.TargetScoringTests" runstate="Runnable" seed="301131840" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000306" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1048" name="SilhouetteZones" fullname="VRRange.Tests.TargetScoringTests.SilhouetteZones" methodname="SilhouetteZones" classname="VRRange.Tests.TargetScoringTests" runstate="Runnable" seed="2060927585" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000497" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1047" name="SteelScoresAnyHitOnThePlate" fullname="VRRange.Tests.TargetScoringTests.SteelScoresAnyHitOnThePlate" methodname="SteelScoresAnyHitOnThePlate" classname="VRRange.Tests.TargetScoringTests" runstate="Runnable" seed="1442504017" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000157" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1049" name="WeaponHandlingMathTests" fullname="VRRange.Tests.WeaponHandlingMathTests" classname="VRRange.Tests.WeaponHandlingMathTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.003964" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1053" name="HeavierAndUnsupportedWeaponsKickMoreAndRecoverSlower" fullname="VRRange.Tests.WeaponHandlingMathTests.HeavierAndUnsupportedWeaponsKickMoreAndRecoverSlower" methodname="HeavierAndUnsupportedWeaponsKickMoreAndRecoverSlower" classname="VRRange.Tests.WeaponHandlingMathTests" runstate="Runnable" seed="560065996" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000391" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1052" name="LagClampsStayWithinLimits" fullname="VRRange.Tests.WeaponHandlingMathTests.LagClampsStayWithinLimits" methodname="LagClampsStayWithinLimits" classname="VRRange.Tests.WeaponHandlingMathTests" runstate="Runnable" seed="1592811991" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000752" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1050" name="PoseFromGripPutsGripExactlyOnHand" fullname="VRRange.Tests.WeaponHandlingMathTests.PoseFromGripPutsGripExactlyOnHand" methodname="PoseFromGripPutsGripExactlyOnHand" classname="VRRange.Tests.WeaponHandlingMathTests" runstate="Runnable" seed="220163508" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000717" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1054" name="SwayIsBoundedAndDeterministic" fullname="VRRange.Tests.WeaponHandlingMathTests.SwayIsBoundedAndDeterministic" methodname="SwayIsBoundedAndDeterministic" classname="VRRange.Tests.WeaponHandlingMathTests" runstate="Runnable" seed="1009039298" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000463" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1051" name="TwoPointAimPointsSupportGripAtSupportHand" fullname="VRRange.Tests.WeaponHandlingMathTests.TwoPointAimPointsSupportGripAtSupportHand" methodname="TwoPointAimPointsSupportGripAtSupportHand" classname="VRRange.Tests.WeaponHandlingMathTests" runstate="Runnable" seed="941623930" result="Passed" start-time="2026-12-03 05:42:32Z" end-time="2026-12-03 05:42:32Z" duration="0.000744" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/mohmd/AppData/LocalLow/UniversityProject/VR Shooting Range\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

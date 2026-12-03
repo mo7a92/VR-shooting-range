@@ -119,6 +119,25 @@ namespace VRRange.Tests
             var palmToGrip = Vector3.Distance(right.PalmSkinWorldPosition, rifle.Handling.PrimaryGripWorld);
             Debug.Log($"[VRRange][R6] one-handed rifle: sag {rifle.Handling.CurrentSagDegrees:0.0} deg, palm skin to grip anchor {palmToGrip * 1000f:0.0} mm, rigid {right.IsRigidlyAttached}");
             manager.SelectExit((IXRSelectInteractor)interactor, (IXRSelectInteractable)rifle.Grab);
+            rifle.GetComponent<WeaponHome>().ReturnHome(); yield return null;
+            // 0.5.1: the trigger finger on every weapon (right side = palm side of a right hand), resting and pulled
+            foreach (var id in new[] { "pistol", "rifle", "smg", "akm", "sniper" })
+            {
+                var w = XrTestRig.AllWeapons().First(x => x.Definition.weaponId == id);
+                controller.SetPositionAndRotation(new Vector3(0.2f, 1.3f, -1.0f), Quaternion.identity);
+                right.SetInputOverride(1f, 0f);
+                manager.SelectEnter((IXRSelectInteractor)interactor, (IXRSelectInteractable)w.Grab);
+                yield return new WaitForSeconds(1.2f);
+                var pad = w.GetComponent<WeaponAnimator>().TriggerPad;
+                var at = pad != null ? pad.position : w.transform.position;
+                yield return Shot($"17_trigger_{id}_rest", at + w.transform.right * 0.22f + w.transform.up * 0.02f, at, 40f);
+                yield return Shot($"17_trigger_{id}_rest_left", at - w.transform.right * 0.22f + w.transform.up * 0.02f, at, 40f);
+                right.SetInputOverride(1f, 1f); yield return new WaitForSeconds(0.5f);
+                yield return Shot($"17_trigger_{id}_pulled", at + w.transform.right * 0.22f + w.transform.up * 0.02f, at, 40f);
+                right.SetInputOverride(null, null);
+                manager.SelectExit((IXRSelectInteractor)interactor, (IXRSelectInteractable)w.Grab);
+                w.GetComponent<WeaponHome>().ReturnHome(); yield return null;
+            }
             cam.targetTexture = null; rt.Release();
         }
 

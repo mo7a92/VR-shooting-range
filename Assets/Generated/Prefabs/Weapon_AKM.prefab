@@ -120,6 +120,37 @@ MonoBehaviour:
   - 0.08640792
   - 0.016488407
   - 0.0718244
+--- !u!1 &200409725882374241
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6663865583572496705}
+  m_Layer: 8
+  m_Name: TriggerPad
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6663865583572496705
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200409725882374241}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.008, z: 0.036}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8276760092701752132}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &247085313632548618
 GameObject:
   m_ObjectHideFlags: 0
@@ -1440,6 +1471,9 @@ MonoBehaviour:
   m_LowColor: {r: 1, g: 0.45, b: 0.15, a: 1}
   m_EmptyColor: {r: 1, g: 0.2, b: 0.15, a: 1}
   m_ReloadingColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  m_AimHideDegrees: 25
+  m_FlashSeconds: 2.5
+  m_FadeSpeed: 10
 --- !u!1 &4149763441145820469
 GameObject:
   m_ObjectHideFlags: 0
@@ -2213,7 +2247,7 @@ Transform:
   m_GameObject: {fileID: 6880000630095149773}
   serializedVersion: 2
   m_LocalRotation: {x: 0.20708968, y: 0.07334415, z: -0.7032693, w: 0.67612636}
-  m_LocalPosition: {x: 0.0175, y: -0.036, z: -0.012}
+  m_LocalPosition: {x: 0.0175, y: -0.0333, z: -0.0107}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2261,7 +2295,7 @@ Transform:
   m_GameObject: {fileID: 6994111045212493063}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.03909026, y: -0.03764885, z: -0.008108724}
+  m_LocalPosition: {x: 0.03909026, y: -0.034948852, z: -0.0068087243}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2527,6 +2561,7 @@ Transform:
   - {fileID: 2232013908287109611}
   - {fileID: 7253558426700528773}
   - {fileID: 3332186108299329098}
+  - {fileID: 6663865583572496705}
   - {fileID: 6324747768588349001}
   - {fileID: 4711342721278315928}
   - {fileID: 6121085420006446548}
@@ -2841,6 +2876,7 @@ MonoBehaviour:
   m_ModelRoot: {fileID: 7309240533721501813}
   m_Slide: {fileID: 0}
   m_Trigger: {fileID: 0}
+  m_TriggerPad: {fileID: 6663865583572496705}
   m_Magazine: {fileID: 2225936693151249884}
   m_MagazineHome: {fileID: 0}
   m_BoltCarrier: {fileID: 0}

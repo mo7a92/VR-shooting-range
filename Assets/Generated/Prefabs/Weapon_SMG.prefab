@@ -147,6 +147,37 @@ MonoBehaviour:
   authoredForRightHand: 1
   gripCollider: {fileID: 3943372388264656979}
   palmCompression: 0.005
+--- !u!1 &1546944030786579371
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 899302842622511303}
+  m_Layer: 8
+  m_Name: TriggerPad
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &899302842622511303
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1546944030786579371}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.078, z: 0.031}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6953348429492594438}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2548590130478462858
 GameObject:
   m_ObjectHideFlags: 0
@@ -516,6 +547,9 @@ MonoBehaviour:
   m_LowColor: {r: 1, g: 0.45, b: 0.15, a: 1}
   m_EmptyColor: {r: 1, g: 0.2, b: 0.15, a: 1}
   m_ReloadingColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  m_AimHideDegrees: 25
+  m_FlashSeconds: 2.5
+  m_FadeSpeed: 10
 --- !u!1 &3221261947936369827
 GameObject:
   m_ObjectHideFlags: 0
@@ -834,6 +868,7 @@ Transform:
   - {fileID: 6438631877506850719}
   - {fileID: 106803035650903087}
   - {fileID: 8343717174794975858}
+  - {fileID: 899302842622511303}
   - {fileID: 6376965911863403438}
   - {fileID: 6846684262467319135}
   - {fileID: 1748550922214861869}
@@ -1148,6 +1183,7 @@ MonoBehaviour:
   m_ModelRoot: {fileID: 2945746385240491811}
   m_Slide: {fileID: 0}
   m_Trigger: {fileID: 0}
+  m_TriggerPad: {fileID: 899302842622511303}
   m_Magazine: {fileID: 7096887881873986297}
   m_MagazineHome: {fileID: 0}
   m_BoltCarrier: {fileID: 0}

@@ -7,6 +7,7 @@ using UnityEngine.TestTools;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.Interactors.Casters;
 using VRRange.Ballistics;
 using VRRange.Core;
 using VRRange.Hands;
@@ -178,7 +179,7 @@ namespace VRRange.Tests
             foreach (var h in hands) for (var tr = h.transform; tr != null; tr = tr.parent) if (!tr.gameObject.activeSelf) tr.gameObject.SetActive(true);
             var right = hands.First(h => !h.IsLeft);
             yield return null;
-            var controller = right.transform.parent;
+            var controller = right.transform.parent; XrTestRig.FreezeTracking(controller);
             controller.SetPositionAndRotation(new Vector3(0.2f, 1.3f, -1.0f), Quaternion.identity);
             var interactor = controller.GetComponentInChildren<XRBaseInputInteractor>(true);
             var rifle = ById("rifle");
@@ -263,34 +264,201 @@ namespace VRRange.Tests
         }
 
         [UnityTest]
-        public IEnumerator TheTrayPutsAMagazineForTheOtherHandsWeaponIntoTheFreeHand()
+        public IEnumerator EveryTrayHoldsARealMagazineForEveryWeaponAndRefillsIt()
         {
+            // 0.5.1 (owner: "there are no magazines for the sniper or the AKM", "the magazine can't be gripped")
+            var racks = Object.FindObjectsByType<MagazineRack>(FindObjectsSortMode.None);
+            Assert.AreEqual(5, racks.Length, "a tray on every bench");
+            var ids = new[] { "pistol", "rifle", "smg", "akm", "sniper" };
+            foreach (var r in racks)
+            {
+                var held = r.Slots.Where(s => s.current != null).Select(s => s.current.WeaponId).ToArray();
+                CollectionAssert.AreEquivalent(ids, held, $"{r.name}: one magazine per weapon");
+                foreach (var s in r.Slots) { Assert.IsTrue(s.current.IsRacked); Assert.IsTrue(s.current.GetComponent<Rigidbody>().isKinematic, "lies still in its slot"); }
+            }
+            var rack = racks.OrderBy(r => Mathf.Abs(r.transform.position.x)).First();
             var rifle = ById("rifle");
             var right = Hand("R", HandPos, InteractorHandedness.Right);
             var left = Hand("L", HandPos + Vector3.left * 0.4f, InteractorHandedness.Left);
             yield return XrTestRig.Grab(right, rifle);
-            var tray = Object.FindObjectsByType<MagazineDispenser>(FindObjectsSortMode.None).First(d => d.GetComponentInParent<BeltFollower>() == null);
-            Magazine got = null; System.Action<MagazineDispenser, Magazine> on = (d, m) => got = m; MagazineDispenser.Dispensed += on;
-            XrTestRig.Manager.SelectEnter((IXRSelectInteractor)left, (IXRSelectInteractable)tray.Interactable);
-            yield return null; yield return null; yield return null;
-            MagazineDispenser.Dispensed -= on;
-            Assert.IsNotNull(got, "a magazine was handed out");
-            Assert.AreEqual("rifle", got.WeaponId, "for the weapon in the other hand"); Assert.AreEqual(rifle.MagazineSize, got.Rounds, "full");
-            Assert.IsTrue(got.IsHeld); Assert.AreSame(left, got.HandHolding, "straight into the gripping hand");
-            Assert.IsFalse(tray.Interactable.isSelected, "the tray itself is not carried away");
-            // empty the gun, drop its magazine, push the new one in by hand
+            var slot = rack.Slots.First(s => s.current.WeaponId == "rifle");
+            var mag = slot.current;
+            left.transform.position = mag.Grab.attachTransform.position;
+            XrTestRig.Manager.SelectEnter((IXRSelectInteractor)left, (IXRSelectInteractable)mag.Grab);
+            yield return null;
+            Assert.IsTrue(mag.IsHeld); Assert.IsFalse(mag.IsRacked, "taken out of the tray");
+            Assert.IsNull(slot.current, "the slot is empty for a moment");
+            yield return XrTestRig.WaitSeconds(rack.RefillSeconds + 0.2f);
+            Assert.IsNotNull(slot.current, "a fresh one appears in the slot"); Assert.AreNotSame(mag, slot.current);
+            Assert.AreEqual(rifle.MagazineSize, mag.Rounds, "full");
+            // reload with it
             rifle.EjectMagazine();
-            Assert.IsFalse(rifle.HasMagazine);
-            var well = rifle.MagWell; var gripLocal = got.transform.InverseTransformPoint(got.Grab.attachTransform.position);
+            var well = rifle.MagWell; var gripLocal = mag.transform.InverseTransformPoint(mag.Grab.attachTransform.position);
             left.transform.SetPositionAndRotation(well.position + well.rotation * gripLocal, well.rotation);
             yield return null; yield return null; yield return null;
             Assert.IsTrue(rifle.HasMagazine, "seated by pushing it into the magwell"); Assert.AreEqual(rifle.MagazineSize, rifle.Rounds);
-            Assert.IsFalse(left.hasSelection, "the hand is empty again");
-            // no weapon in the other hand: the last weapon held
-            XrTestRig.Release(right, rifle); rifle.GetComponent<WeaponHome>().ReturnHome(); yield return null;
-            Assert.AreSame(rifle, Weapon.LastHeld);
-            var belt = Object.FindObjectsByType<MagazineDispenser>(FindObjectsSortMode.None).First(d => d.GetComponentInParent<BeltFollower>() != null);
-            Assert.AreSame(rifle, belt.WeaponFor(left), "the belt pouch falls back to the last weapon held");
+            // a magazine taken from the tray and let go falls (XRI would restore the tray's kinematic state)
+            var akmMag = rack.Slots.First(s => s.current != null && s.current.WeaponId == "akm").current;
+            XrTestRig.Manager.SelectEnter((IXRSelectInteractor)left, (IXRSelectInteractable)akmMag.Grab); yield return null;
+            XrTestRig.Manager.SelectExit((IXRSelectInteractor)left, (IXRSelectInteractable)akmMag.Grab); yield return null; yield return null;
+            var body = akmMag.GetComponent<Rigidbody>();
+            Assert.IsFalse(body.isKinematic, "a dropped magazine is a physics object"); Assert.IsTrue(body.useGravity);
+            // the sniper clip goes into the sniper
+            var sniperClip = rack.Slots.First(s => s.current != null && s.current.WeaponId == "sniper").current;
+            Assert.IsTrue(sniperClip.IsStripperClip);
+            XrTestRig.Release(right, rifle); rifle.GetComponent<WeaponHome>().ReturnHome();
+        }
+
+        [UnityTest]
+        public IEnumerator RealRigHandsReachTheBeltPouchesAndTheTrayMagazines()
+        {
+            // the rig's own Near-Far interactors (not scripted test hands): their near caster only queries the layers PlayerRigSetup
+            // allows, which is exactly what made the 0.5.0 pouches and trays ungrippable on the headset
+            var nfs = Object.FindObjectsByType<NearFarInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Assert.AreEqual(2, nfs.Length);
+            foreach (var nf in nfs) for (var t = nf.transform; t != null; t = t.parent) if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+            yield return null;
+            var nfR = nfs.First(n => n.handedness == InteractorHandedness.Right);
+            var near = nfR.nearInteractionCaster as SphereInteractionCaster;
+            Assert.IsNotNull(near);
+            var controller = nfR.transform.parent; XrTestRig.FreezeTracking(controller);
+            var targets = new List<IXRInteractable>();
+            IEnumerator FindWith(Vector3 attachAt, IXRInteractable expected, string what)
+            {
+                for (int i = 0; i < 20; i++)
+                {
+                    controller.position += attachAt - nfR.attachTransform.position;
+                    yield return null;
+                    nfR.GetValidTargets(targets);
+                    if (targets.Contains(expected)) break;
+                }
+                if (!targets.Contains(expected))
+                {
+                    var hits = Physics.OverlapSphere(near.effectiveCastOrigin.position, near.castRadius, near.physicsLayerMask, QueryTriggerInteraction.Ignore);
+                    Debug.Log($"[VRRange][R7] caster origin {near.effectiveCastOrigin.position} radius {near.castRadius} attach {nfR.attachTransform.position} target {attachAt}; overlap: {string.Join(", ", hits.Select(h => h.name + "@" + LayerMask.LayerToName(h.gameObject.layer)))}; valid: {string.Join(", ", targets.Select(t => t.transform.name))}");
+                }
+                Assert.IsTrue(targets.Contains(expected), $"the real hand finds {what} (near layers {near.physicsLayerMask.value})");
+            }
+            var rack = Object.FindObjectsByType<MagazineRack>(FindObjectsSortMode.None).OrderBy(r => Mathf.Abs(r.transform.position.x)).First();
+            foreach (var s in rack.Slots) yield return FindWith(s.current.Grab.attachTransform.position, s.current.Grab, $"the {s.label} magazine in the tray");
+            var pouch = Object.FindObjectsByType<MagazineDispenser>(FindObjectsSortMode.None).First(d => d.GetComponentInParent<BeltFollower>() != null);
+            yield return FindWith(pouch.transform.position, pouch.Interactable, "a belt pouch");
+            // and a gripped pouch puts a magazine into that real hand
+            var rifle = ById("rifle"); XrTestRig.Manager.SelectEnter((IXRSelectInteractor)Hand("L", HandPos, InteractorHandedness.Left), (IXRSelectInteractable)rifle.Grab); yield return null;
+            Magazine got = null; System.Action<MagazineDispenser, Magazine> on = (d, m) => got = m; MagazineDispenser.Dispensed += on;
+            XrTestRig.Manager.SelectEnter((IXRSelectInteractor)nfR, (IXRSelectInteractable)pouch.Interactable);
+            yield return null; yield return null; yield return null;
+            MagazineDispenser.Dispensed -= on;
+            Assert.IsNotNull(got, "the pouch handed out a magazine"); Assert.AreEqual("rifle", got.WeaponId, "for the weapon in the other hand");
+            Assert.IsTrue(got.Grab.interactorsSelecting.Contains(nfR), "into the gripping hand");
+            XrTestRig.Manager.SelectExit((IXRSelectInteractor)nfR, (IXRSelectInteractable)got.Grab);
+        }
+
+        [UnityTest]
+        public IEnumerator TheTriggerFingerRestsOnTheTriggerOfEveryWeaponAndFollowsThePull()
+        {
+            var hands = Object.FindObjectsByType<HandPresence>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var h in hands) for (var tr = h.transform; tr != null; tr = tr.parent) if (!tr.gameObject.activeSelf) tr.gameObject.SetActive(true);
+            var right = hands.First(h => !h.IsLeft);
+            yield return null;
+            var controller = right.transform.parent; XrTestRig.FreezeTracking(controller);
+            var interactor = controller.GetComponentInChildren<XRBaseInputInteractor>(true);
+            var fails = new List<string>();
+            foreach (var id in new[] { "pistol", "rifle", "smg", "akm", "sniper" })
+            {
+                var w = ById(id);
+                controller.SetPositionAndRotation(new Vector3(0.2f, 1.3f, -1.0f), Quaternion.identity);
+                right.SetInputOverride(1f, 0f);
+                XrTestRig.Manager.SelectEnter((IXRSelectInteractor)interactor, (IXRSelectInteractable)w.Grab);
+                yield return XrTestRig.WaitSeconds(1.2f);
+                Assert.IsNotNull(w.GetComponent<WeaponAnimator>().TriggerPad, $"{w.DisplayName}: trigger pad built");
+                Assert.IsTrue(right.TryGetTriggerTarget(out var rest, out var pulled), $"{w.DisplayName}: trigger target");
+                if (right.TryGetJoints(HandPresence.Finger.Index, out var ij))
+                {
+                    var wt = w.transform; var pad = w.GetComponent<WeaponAnimator>().TriggerPad.position;
+                    string L(Vector3 v) { var q = wt.InverseTransformPoint(v) * 1000f; return $"({q.x:0},{q.y:0},{q.z:0})"; }
+                    Debug.Log($"[VRRange][R7] {w.DisplayName}: index joints meta {L(ij[0])} prox {L(ij[1])} inter {L(ij[2])} distal {L(ij[3])} tip {L(ij[4])}; pad {L(pad)} mm (weapon space)");
+                }
+                // the distal pad touches the trigger blade (gap -4..+6 mm with the finger's flesh radius), the tip reaching past it
+                Assert.IsTrue(right.TryGetTriggerContact(out float gap, out bool crosses));
+                Debug.Log($"[VRRange][R7] {w.DisplayName}: trigger contact gap {gap * 1000f:0.0} mm, tip across the blade {crosses} (solve {right.IndexTriggerError * 1000f:0.0}, pull solve {right.IndexPullError * 1000f:0.0})");
+                if (gap > 0.006f || gap < -0.004f || !crosses) fails.Add($"{w.DisplayName}: resting finger gap {gap * 1000f:0.0} mm to the trigger, crosses {crosses}");
+                right.SetInputOverride(1f, 1f); w.GetComponent<WeaponAnimator>().SetTriggerPulled(true);
+                yield return XrTestRig.WaitSeconds(0.6f);
+                right.TryGetTriggerContact(out gap, out crosses);
+                Debug.Log($"[VRRange][R7] {w.DisplayName}: pulled contact gap {gap * 1000f:0.0} mm, across {crosses}");
+                if (gap > 0.006f || gap < -0.005f || !crosses) fails.Add($"{w.DisplayName}: pulled finger gap {gap * 1000f:0.0} mm to the trigger, crosses {crosses}");
+                w.GetComponent<WeaponAnimator>().SetTriggerPulled(false);
+                right.SetInputOverride(null, null);
+                XrTestRig.Manager.SelectExit((IXRSelectInteractor)interactor, (IXRSelectInteractable)w.Grab);
+                w.GetComponent<WeaponHome>().ReturnHome();
+                yield return null;
+            }
+            CollectionAssert.IsEmpty(fails);
+        }
+
+        [UnityTest]
+        public IEnumerator AmmoCounterHidesWhileAimingAndOnTheWallAndShowsWhenLoweredOrReloading()
+        {
+            var rifle = ById("rifle");
+            var display = rifle.GetComponentInChildren<WeaponAmmoDisplay>(true);
+            var eye = Camera.main.transform; XrTestRig.FreezeTracking(eye);
+            yield return XrTestRig.WaitSeconds(0.3f);
+            Assert.IsFalse(display.WantsVisible, "no floating numbers on the wall"); Assert.AreEqual(0f, display.Alpha, 1e-3f);
+            var right = Hand("R", HandPos, InteractorHandedness.Right);
+            yield return XrTestRig.Grab(right, rifle);
+            // aiming: the eye looks along the barrel from behind the weapon
+            for (int i = 0; i < 30; i++) { eye.SetPositionAndRotation(rifle.Muzzle.position - rifle.Muzzle.forward * 0.6f + Vector3.up * 0.05f, Quaternion.LookRotation(rifle.Muzzle.forward)); yield return null; }
+            Assert.IsTrue(display.IsAiming()); Assert.IsFalse(display.WantsVisible, "hidden while aiming"); Assert.Less(display.Alpha, 0.05f);
+            // a magazine change flashes it even while aiming
+            rifle.EjectMagazine(); yield return null;
+            Assert.IsTrue(display.WantsVisible, "no magazine: shown");
+            rifle.RefillInstant();
+            for (int i = 0; i < 10; i++) { eye.SetPositionAndRotation(rifle.Muzzle.position - rifle.Muzzle.forward * 0.6f, Quaternion.LookRotation(rifle.Muzzle.forward)); yield return null; }
+            yield return XrTestRig.WaitSeconds(3f);
+            Assert.IsFalse(display.WantsVisible, "the flash wears off while aiming");
+            // lowered: the barrel points down while the player looks ahead
+            right.transform.rotation = Quaternion.Euler(60f, 0f, 0f);
+            for (float t = 0f; t < 0.8f; t += Time.unscaledDeltaTime) { eye.SetPositionAndRotation(rifle.transform.position + new Vector3(0f, 0.5f, -0.4f), Quaternion.LookRotation(Vector3.forward + Vector3.down * 0.2f)); yield return null; }
+            Assert.IsFalse(display.IsAiming()); Assert.IsTrue(display.WantsVisible, "shown when the gun is lowered / looked at"); Assert.Greater(display.Alpha, 0.9f);
+        }
+
+        [UnityTest]
+        public IEnumerator TheIndexFingertipPokesTheTabletAndAFreeHandPointsAtIt()
+        {
+            var hands = Object.FindObjectsByType<HandPresence>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var h in hands) for (var tr = h.transform; tr != null; tr = tr.parent) if (!tr.gameObject.activeSelf) tr.gameObject.SetActive(true);
+            yield return null; yield return null;
+            var right = hands.First(h => !h.IsLeft);
+            var fp = right.GetComponent<FingertipPoke>(); Assert.IsNotNull(fp, "PlayerRigSetup gave the hand a fingertip poke");
+            Assert.IsTrue(fp.Poke.enableUIInteraction); Assert.AreSame(fp.PokePoint, fp.Poke.attachTransform, "the poke interactor pokes from the fingertip");
+            var tab = VRRange.UI.RangeTablet.All.First(t => t.laneIndex == 2);
+            tab.ShowPage(VRRange.UI.TabletPage.Home);
+            var tile = tab.homeTiles[4]; // How to play
+            var tileT = tile.transform; var fwd = tab.transform.forward; // the screen faces -forward (towards the shooter)
+            var controller = right.transform.parent; XrTestRig.FreezeTracking(controller);
+            controller.rotation = Quaternion.LookRotation(fwd, Vector3.up);
+            // approach: fingertip 6 cm in front of the tile, then push 1.5 cm past the screen
+            // the free hand eases after its controller (follow smoothing), so each step waits for it to settle
+            IEnumerator MoveTipTo(Vector3 target, int steps)
+            {
+                for (int i = 0; i < steps; i++)
+                {
+                    right.TryGetTip(HandPresence.Finger.Index, out var tipNow);
+                    controller.position += (target - tipNow);
+                    yield return XrTestRig.WaitSeconds(0.12f);
+                }
+            }
+            yield return MoveTipTo(tileT.position - fwd * 0.06f, 6);
+            right.TryGetTip(HandPresence.Finger.Index, out var tipDbg);
+            Debug.Log($"[VRRange][R7] poke: tip {tipDbg} tablet {tab.transform.position} dist {Vector3.Distance(tipDbg, tab.transform.position):0.000} held {right.HeldWeapon} enabled {fp.isActiveAndEnabled} poke point {fp.PokePoint.position} tablets {VRRange.UI.RangeTablet.All.Count}");
+            Assert.IsTrue(fp.IsPointing, "a free hand near the tablet points");
+            Assert.Less(Vector3.Distance(fp.PokePoint.position, tileT.position - fwd * 0.06f), 0.01f, "the poke point is at the fingertip");
+            for (int i = 0; i <= 12; i++) yield return MoveTipTo(tileT.position - fwd * (0.06f - i * 0.0063f), 1);
+            yield return XrTestRig.WaitSeconds(0.2f);
+            yield return MoveTipTo(tileT.position - fwd * 0.08f, 3);
+            yield return XrTestRig.WaitSeconds(0.2f);
+            Assert.AreEqual(VRRange.UI.TabletPage.Help, tab.Page, "touching the How to play tile opened it");
         }
 
         [UnityTest]

@@ -21,7 +21,7 @@ namespace VRRange.Editor
         [System.Serializable] class ScopeDef { public float[] eyepiece; public float[] objective; public float lensRadius; public float fov; public float zero; }
         /// <summary>0.5.0 manual reload: optional magwell point, and a box (weapon space) to split the magazine off a one-mesh model.</summary>
         [System.Serializable] class MagDef { public float[] well; public string splitPart; public float[] splitMin; public float[] splitMax; }
-        [System.Serializable] class WeaponLayout { public MagDef magazine; public string model; public float[] modelEuler; public float[] modelOffset; public string[] hiddenParts; public List<PartMaterial> partMaterials; public BoltDef bolt; public ScopeDef scope; public string textureSet; public List<Part> parts; public float[] muzzle; public float[] grip; public float gripPitchDegrees; public float[] secondaryGrip; public float[] colliderCenter; public float[] colliderSize; public float mass; public Palm primaryPalm; public Palm supportPalm; public GripBox primaryGripCollider; public GripBox supportGripCollider; public List<ContactSeed> contactVolumes; public float[] ejectionPort; public float[] ammoDisplay; public float[] ammoDisplayEuler; }
+        [System.Serializable] class WeaponLayout { public float[] triggerPad; public MagDef magazine; public string model; public float[] modelEuler; public float[] modelOffset; public string[] hiddenParts; public List<PartMaterial> partMaterials; public BoltDef bolt; public ScopeDef scope; public string textureSet; public List<Part> parts; public float[] muzzle; public float[] grip; public float gripPitchDegrees; public float[] secondaryGrip; public float[] colliderCenter; public float[] colliderSize; public float mass; public Palm primaryPalm; public Palm supportPalm; public GripBox primaryGripCollider; public GripBox supportGripCollider; public List<ContactSeed> contactVolumes; public float[] ejectionPort; public float[] ammoDisplay; public float[] ammoDisplayEuler; }
 
         public static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>();
         /// <summary>Every weapon id in weapons_layout.json, in build order (the first three sit on the counter, the rest on the gun rack).</summary>
@@ -173,6 +173,7 @@ namespace VRRange.Editor
 
             var animator = root.AddComponent<WeaponAnimator>();
             animator.Configure(model.transform, slide, trigger, magazine);
+            animator.SetTriggerPad(BuildTriggerPad(root, trigger, layout.triggerPad, id));
             if (s_LastBoltCarrier != null) { animator.ConfigureBolt(s_LastBoltCarrier, s_LastBoltRotor, layout.bolt.travel > 0f ? layout.bolt.travel : 0.075f, layout.bolt.lift > 0f ? layout.bolt.lift : 75f); s_LastBoltCarrier = null; s_LastBoltRotor = null; }
             var weapon = root.AddComponent<Weapon>();
             weapon.Initialize(def, muzzle.transform, animator, flash, audio, light);
@@ -244,6 +245,36 @@ namespace VRRange.Editor
         /// hinge at the top centre of its mesh, aligned with the weapon, so a trigger pull turns it in place and the trigger
         /// finger aims at the trigger itself. Parts already pivoted on their mesh are returned unchanged.
         /// </summary>
+        /// <summary>
+        /// 0.5.1: the point on the trigger blade's front face where the trigger finger's pad rests: from the layout when given
+        /// (weapons whose trigger is part of the body mesh), else from the trigger part's vertices (in the lower half of the
+        /// blade, its front-most point). Parented to the trigger so it follows a pull.
+        /// </summary>
+        static Transform BuildTriggerPad(GameObject root, Transform trigger, float[] layoutPad, string id)
+        {
+            Vector3 pad;
+            if (layoutPad != null && layoutPad.Length >= 3) pad = V(layoutPad);
+            else
+            {
+                if (trigger == null) { SetupLog.Warn($"{id}: no trigger part and no triggerPad in the layout: the trigger finger rests on the frame"); return null; }
+                var pts = new System.Collections.Generic.List<Vector3>();
+                foreach (var mf in trigger.GetComponentsInChildren<MeshFilter>(true))
+                    if (mf.sharedMesh != null) foreach (var v in mf.sharedMesh.vertices) pts.Add(root.transform.InverseTransformPoint(mf.transform.TransformPoint(v)));
+                if (pts.Count == 0) return null;
+                float top = float.MinValue, bottom = float.MaxValue, xmin = float.MaxValue, xmax = float.MinValue;
+                foreach (var q in pts) { top = Mathf.Max(top, q.y); bottom = Mathf.Min(bottom, q.y); xmin = Mathf.Min(xmin, q.x); xmax = Mathf.Max(xmax, q.x); }
+                float h = top - bottom, y0 = top - h * 0.68f, y1 = top - h * 0.5f; // the lower half of the blade, where the finger pulls (clear of the frame above)
+                float front = float.MinValue; foreach (var q in pts) if (q.y >= y0 && q.y <= y1) front = Mathf.Max(front, q.z);
+                if (front == float.MinValue) return null;
+                pad = new Vector3((xmin + xmax) * 0.5f, (y0 + y1) * 0.5f, front);
+            }
+            var go = new GameObject("TriggerPad"); go.layer = root.layer;
+            go.transform.SetParent(trigger != null ? trigger : root.transform, false);
+            go.transform.position = root.transform.TransformPoint(pad); go.transform.rotation = root.transform.rotation;
+            SetupLog.Ok($"{id}: trigger pad at ({pad.x * 1000f:0}, {pad.y * 1000f:0}, {pad.z * 1000f:0}) mm{(layoutPad != null && layoutPad.Length >= 3 ? " (layout)" : " (trigger mesh)")}");
+            return go.transform;
+        }
+
         static Transform HingeAtTop(GameObject root, Transform part, string name)
         {
             if (part == null) return null;
@@ -251,8 +282,9 @@ namespace VRRange.Editor
             var min = Vector3.positiveInfinity; var max = Vector3.negativeInfinity;
             foreach (var v in mf.sharedMesh.vertices) { var w = root.transform.InverseTransformPoint(part.TransformPoint(v)); min = Vector3.Min(min, w); max = Vector3.Max(max, w); }
             var top = new Vector3((min.x + max.x) * 0.5f, max.y, (min.z + max.z) * 0.5f);
-            // only a pivot far off the part (the sniper's: 28 cm) is moved; the round-3 pistol and rifle keep their accepted setup
-            if (Vector3.Distance(root.transform.InverseTransformPoint(part.position), top) < 0.10f) return part;
+            // 0.5.1: every trigger turns about its top (the pistol's and rifle's part pivots were the weapon origin, so a pull
+            // swung the blade about a point 5 cm away); a pivot already at the top stays
+            if (Vector3.Distance(root.transform.InverseTransformPoint(part.position), top) < 0.004f) return part;
             var hinge = new GameObject(name).transform; hinge.SetParent(part.parent, false);
             hinge.position = root.transform.TransformPoint(top); hinge.rotation = root.transform.rotation; hinge.gameObject.layer = root.layer;
             part.SetParent(hinge, true);

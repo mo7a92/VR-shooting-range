@@ -140,6 +140,8 @@ namespace VRRange.Editor
                 placed.Add(w);
                 SetupLog.Ok($"Armory: {w.DisplayName} on the wall, centre z {b.center.z:0.00} y {b.center.y:0.00}, {b.min.x - BoardFrontX:0.000} m off the board, plate at y {b.min.y - 0.045f:0.00}");
             }
+            // all pegs as one renderer (Quest renderer budget)
+            EditorMeshUtil.Merge(wall, "ArmoryPegs", hooks.GetComponentsInChildren<MeshFilter>().Where(m => m.name.Contains("_Peg")).ToList(), EditorRefs.Layer("Environment"));
             // the old counter stands and labels are gone (weapons live on the wall now)
             var counter = GameObject.Find("WeaponCounter");
             if (counter != null)

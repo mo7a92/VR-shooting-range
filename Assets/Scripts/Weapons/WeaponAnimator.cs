@@ -14,6 +14,10 @@ namespace VRRange.Weapons
         [SerializeField] Transform m_Trigger;
         /// <summary>The trigger part (the trigger finger's rest target), or null.</summary>
         public Transform TriggerTransform => m_Trigger;
+        [Tooltip("Point on the trigger blade's front face where the trigger finger's pad rests (moves with the trigger).")]
+        [SerializeField] Transform m_TriggerPad;
+        public Transform TriggerPad => m_TriggerPad;
+        public void SetTriggerPad(Transform pad) { m_TriggerPad = pad; }
         [SerializeField] Transform m_Magazine;
         [SerializeField] Transform m_MagazineHome;
 

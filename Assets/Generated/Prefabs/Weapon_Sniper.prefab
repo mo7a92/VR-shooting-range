@@ -2304,6 +2304,7 @@ MonoBehaviour:
   m_ModelRoot: {fileID: 5073921277933534611}
   m_Slide: {fileID: 0}
   m_Trigger: {fileID: 1194519656654128366}
+  m_TriggerPad: {fileID: 1752816880119540755}
   m_Magazine: {fileID: 0}
   m_MagazineHome: {fileID: 0}
   m_BoltCarrier: {fileID: 5381605606151372960}
@@ -2745,6 +2746,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8319134287692029852}
+  - {fileID: 1752816880119540755}
   m_Father: {fileID: 1729421003230478091}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7468998469898073035
@@ -3157,6 +3159,37 @@ MonoBehaviour:
   - 0.038885396
   - 0.01608572
   - 0.03702015
+--- !u!1 &8119575393242962247
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1752816880119540755}
+  m_Layer: 8
+  m_Name: TriggerPad
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1752816880119540755
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8119575393242962247}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.00000005972107, y: -0.022801325, z: -0.0013460518}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1194519656654128366}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8187241443987744297
 GameObject:
   m_ObjectHideFlags: 0
@@ -3357,6 +3390,9 @@ MonoBehaviour:
   m_LowColor: {r: 1, g: 0.45, b: 0.15, a: 1}
   m_EmptyColor: {r: 1, g: 0.2, b: 0.15, a: 1}
   m_ReloadingColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  m_AimHideDegrees: 25
+  m_FlashSeconds: 2.5
+  m_FadeSpeed: 10
 --- !u!1 &8427540502018382671
 GameObject:
   m_ObjectHideFlags: 0

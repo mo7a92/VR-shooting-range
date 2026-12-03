@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -86,6 +87,7 @@ namespace VRRange.Editor
             armGo.transform.localScale = new Vector3(1f, 1f, Vector3.Distance(back, mount));
             EditorRefs.MeshObject(parent, $"TabletMount{lane + 1}", EditorMeshUtil.Box("TabletMount", new Vector3(0.02f, 0.09f, 0.06f), 8f), new[] { armMat }, mount, default, env);
             EditorRefs.MeshObject(tab, "Hinge", EditorMeshUtil.Box("TabletHinge", new Vector3(0.06f, 0.06f, 0.02f), 8f), new[] { armMat }, new Vector3(0f, 0f, bd * 0.5f + 0.008f), default, env);
+            EditorMeshUtil.Merge(tab, "TabletFrame", tab.GetComponentsInChildren<MeshFilter>().Where(m => m.name.StartsWith("Bumper") || m.name == "Hinge").ToList(), env); // one renderer
 
             // screen: a world-space canvas on the front face
             var screen = new GameObject("Screen", typeof(RectTransform));

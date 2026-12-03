@@ -142,9 +142,11 @@ namespace VRRange.Editor
         static Magazine BuildStripperClip(string id, string display, WeaponDefinition def)
         {
             var go = NewMagazineRoot(display, 0.12f);
-            var brass = MaterialLibrary.Flat("CartridgeBrass", new Color(0.78f, 0.6f, 0.3f), 0.78f, 1f);
-            var copper = MaterialLibrary.Flat("BulletCopper", new Color(0.72f, 0.43f, 0.27f), 0.72f, 1f);
-            var steel = MaterialLibrary.Flat("ClipSteel", new Color(0.32f, 0.33f, 0.35f), 0.6f, 1f);
+            // the clips lie in every booth tray: they reuse the range's materials (Quest material budget) - brass-yellow paint for
+            // the cartridges, the target trolleys' gunmetal for the clip
+            var brass = MaterialLibrary.Existing("SafetyYellow", () => MaterialLibrary.Flat("SafetyYellow", new Color(0.95f, 0.78f, 0.1f), 0.3f));
+            var copper = brass;
+            var steel = MaterialLibrary.Existing("TrolleyMetal", () => MaterialLibrary.Pbr("gunmetal", "TrolleyMetal", 4f));
             var caseMesh = EditorMeshUtil.Cylinder("Cartridge762Case", 0.0061f, 0.053f, 12, true);
             var neckMesh = EditorMeshUtil.Cylinder("Cartridge762Neck", 0.0045f, 0.010f, 12, true);
             var bulletMesh = EditorMeshUtil.Cylinder("Cartridge762Bullet", 0.0039f, 0.022f, 10, true);
@@ -157,6 +159,7 @@ namespace VRRange.Editor
                 EditorRefs.MeshObject(round, "Case", caseMesh, new[] { brass }, new Vector3(0f, 0f, -0.0115f), default, go.layer);
                 EditorRefs.MeshObject(round, "Neck", neckMesh, new[] { brass }, new Vector3(0f, 0f, 0.0205f), default, go.layer);
                 EditorRefs.MeshObject(round, "Bullet", bulletMesh, new[] { copper }, new Vector3(0f, 0f, 0.0355f), default, go.layer);
+                EditorMeshUtil.Merge(round, "Cartridge762Round", round.GetComponentsInChildren<MeshFilter>(), go.layer); // one renderer per round (Quest budget)
                 rounds.Add(round);
             }
             float h = 0.007f + (n - 1) * pitch + 0.008f;

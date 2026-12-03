@@ -29,13 +29,24 @@ namespace VRRange.Weapons
 
         XRGrabInteractable m_Grab;
         float m_LooseSince;
-        bool m_Consumed;
+        bool m_Consumed, m_Racked;
 
         public string WeaponId => m_WeaponId;
         public int Capacity => m_Capacity;
         public int Rounds => m_Rounds;
         public bool IsStripperClip => m_StripperClip;
         public bool IsConsumed => m_Consumed;
+        /// <summary>Lying in a tray slot (<see cref="MagazineRack"/>): held still, never tidied away.</summary>
+        public bool IsRacked => m_Racked;
+
+        /// <summary>Racked magazines are kinematic and permanent; taking one makes it an ordinary loose magazine.</summary>
+        public void SetRacked(bool racked)
+        {
+            m_Racked = racked;
+            var body = GetComponent<Rigidbody>();
+            if (body != null && racked) { body.isKinematic = true; body.useGravity = false; }
+            m_LooseSince = Time.time;
+        }
         /// <summary>The feed end: the point that goes into the magwell (the magazine's root).</summary>
         public Transform InsertPoint => transform;
         public XRGrabInteractable Grab => m_Grab != null ? m_Grab : (m_Grab = GetComponent<XRGrabInteractable>());
@@ -72,7 +83,7 @@ namespace VRRange.Weapons
             m_LooseSince = Time.time;
             // never let dropped magazines pile up: the oldest loose one goes
             if (Active.Count > kMaxLoose)
-                for (int i = 0; i < Active.Count; i++) if (Active[i] != this && !Active[i].IsHeld) { Destroy(Active[i].gameObject); break; }
+                for (int i = 0; i < Active.Count; i++) if (Active[i] != this && !Active[i].IsHeld && !Active[i].IsRacked) { Destroy(Active[i].gameObject); break; }
         }
 
         void OnDisable()
@@ -82,11 +93,20 @@ namespace VRRange.Weapons
         }
 
         void OnGrabbed(SelectEnterEventArgs args) { }
-        void OnReleased(SelectExitEventArgs args) { m_LooseSince = Time.time; }
+        void OnReleased(SelectExitEventArgs args)
+        {
+            m_LooseSince = Time.time;
+            // XRI restores the body's pre-grab state on release; a magazine taken from a tray (kinematic there) must fall
+            if (!m_Consumed && !m_Racked && !Grab.isSelected)
+            {
+                var body = GetComponent<Rigidbody>();
+                if (body != null) { body.isKinematic = false; body.useGravity = true; }
+            }
+        }
 
         void Update()
         {
-            if (m_Consumed || Grab.isSelected) return;
+            if (m_Consumed || m_Racked || Grab.isSelected) return;
             if (transform.position.y < -1f || Time.time - m_LooseSince > m_DespawnAfterSeconds) Destroy(gameObject);
         }
 

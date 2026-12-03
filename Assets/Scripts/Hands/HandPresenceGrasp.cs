@@ -33,6 +33,7 @@ namespace VRRange.Hands
         static readonly float[] kThumbMax = { 25f, 50f, 50f, 70f };
         const float kTouchSlack = 0.001f;      // a segment within flesh radius + 1 mm of a surface touches it
         const float kPenetrateDepth = 0.0015f; // deeper than 1.5 mm of flesh overlap is a penetration
+        const float kTriggerFingerContact = 0.0035f; // 0.5.1: the trigger finger may press its flesh up to 3.5 mm onto the guard or frame
         const int kClosureSteps = 30;
 
         readonly List<ContactShape> m_ThumbObstacles = new List<ContactShape>();
@@ -40,22 +41,99 @@ namespace VRRange.Hands
         readonly Vector3[] m_SegA = new Vector3[4], m_SegB = new Vector3[4];
 
         // trigger finger: rest pose along the frame (shooting hand), blended toward the trigger curl as the trigger is pulled
-        readonly float[] m_IndexRestDeg = new float[4];
+        readonly float[] m_IndexRestDeg = new float[4], m_IndexPullDeg = new float[4];
+        float m_IndexRestDev, m_IndexPullDev; // sideways deviation at the knuckle (degrees)
         bool m_IndexRestOn;
         const bool kIndexRestPose = true;
         float m_TriggerForIndex;
+        /// <summary>Distance (m) between the trigger fingertip and its target on the trigger pad after the last solve (-1: no pad).</summary>
+        public float IndexTriggerError { get; private set; } = -1f;
+        public float IndexPullError { get; private set; } = -1f;
 
-        /// <summary>Poses the trigger finger: its rest pose along the frame blended into the trigger curl (fully on the trigger at 30 % pull).</summary>
+        /// <summary>
+        /// Poses the trigger finger (0.5.1): the pad rests on the trigger blade's front face; pulling the trigger blends it into
+        /// the pressed pose (the pad followed the blade back by the trigger travel), so the finger stays on the trigger throughout.
+        /// </summary>
         bool ApplyIndexRest(float curl, float spread)
         {
             if (!m_IndexRestOn) return false;
-            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(m_TriggerForIndex / 0.3f));
-            float a1 = Mathf.Lerp(m_IndexRestDeg[1], curl * m_ProximalMaxDegrees, t);
-            float a2 = Mathf.Lerp(m_IndexRestDeg[2], curl * m_IntermediateMaxDegrees, t);
-            float a3 = Mathf.Lerp(m_IndexRestDeg[3], curl * m_DistalMaxDegrees, t);
-            ApplyJointAngles(1, 0f, a1, a2, a3, spread, 0f);
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(m_TriggerForIndex));
+            float a1 = Mathf.Lerp(m_IndexRestDeg[1], m_IndexPullDeg[1], t);
+            float a2 = Mathf.Lerp(m_IndexRestDeg[2], m_IndexPullDeg[2], t);
+            float a3 = Mathf.Lerp(m_IndexRestDeg[3], m_IndexPullDeg[3], t);
+            ApplyJointAngles(1, 0f, a1, a2, a3, spread, 0f, Mathf.Lerp(m_IndexRestDev, m_IndexPullDev, t));
             return true;
         }
+
+        // trigger-finger IK mode: the distal pad (not the tip) rests on the trigger's front face, the tip past the blade's far side
+        bool m_IkTrigger; Vector3 m_IkForward, m_IkAcross;
+        bool m_IkTipContact;
+
+        /// <summary>
+        /// Contact of the trigger finger's distal segment with the trigger pad point: the segment passes one finger radius in
+        /// front of the pad, touching around its middle (the pad of the fingertip), with the tip carried on across the blade.
+        /// </summary>
+        float TriggerContactCost(JointChain c, Vector3 pad)
+        {
+            var a = c.distal.position; var b = c.tip.position; var ab = b - a;
+            float t = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector3.Dot(pad - a, ab) / ab.sqrMagnitude) : 0f;
+            var q = a + ab * t;
+            float gap = Vector3.Distance(pad, q) - m_FingerRadius * 0.9f;
+            float onPad = Mathf.Abs(t - 0.55f) * 0.012f;                              // touch with the pad, not the joint or the very tip
+            float cross = Mathf.Max(0f, 0.004f - Vector3.Dot(b - pad, m_IkAcross));    // the tip reaches past the blade's centre line
+            float front = Mathf.Max(0f, -Vector3.Dot(q - pad, m_IkForward));            // in front of the face, never behind the trigger
+            return Mathf.Abs(gap) + onPad + cross + front * 2f;
+        }
+
+        /// <summary>
+        /// Trigger finger contact right now (tests): gap between the distal segment and the trigger pad minus the finger radius
+        /// (0 = touching, negative = into the blade), and whether the tip reaches past the blade's centre line.
+        /// </summary>
+        public bool TryGetTriggerContact(out float gap, out bool crosses)
+        {
+            gap = float.MaxValue; crosses = false;
+            var anim = m_HeldWeapon != null ? m_HeldWeapon.GetComponentInChildren<WeaponAnimator>() : null;
+            var pad = anim != null ? anim.TriggerPad : null;
+            var c = m_Fingers[1];
+            if (pad == null || c == null || c.distal == null || c.tip == null || m_Anchor == null) return false;
+            var a = c.distal.position; var b = c.tip.position; var ab = b - a;
+            float t = Mathf.Clamp01(Vector3.Dot(pad.position - a, ab) / Mathf.Max(1e-8f, ab.sqrMagnitude));
+            gap = Vector3.Distance(pad.position, a + ab * t) - m_FingerRadius;
+            float side = (m_Anchor.authoredForRightHand != m_IsLeft) ? 1f : -1f;
+            crosses = Vector3.Dot(b - pad.position, -m_HeldWeapon.transform.right * side) > 0f;
+            return true;
+        }
+
+        static float IndexPathDistance(JointChain c, Vector3 p)
+        {
+            float d = float.MaxValue;
+            var pts = new[] { c.proximal, c.intermediate, c.distal, c.tip };
+            for (int i = 0; i + 1 < pts.Length; i++)
+            {
+                if (pts[i] == null || pts[i + 1] == null) continue;
+                var a = pts[i].position; var ab = pts[i + 1].position - a;
+                float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(1e-8f, ab.sqrMagnitude));
+                d = Mathf.Min(d, Vector3.Distance(p, a + ab * t));
+            }
+            return d;
+        }
+
+        /// <summary>Where the trigger fingertip goes on the held weapon (world), or false without a trigger pad.</summary>
+        public bool TryGetTriggerTarget(out Vector3 rest, out Vector3 pulled)
+        {
+            rest = pulled = Vector3.zero;
+            var anim = m_HeldWeapon != null ? m_HeldWeapon.GetComponentInChildren<WeaponAnimator>() : null;
+            var pad = anim != null ? anim.TriggerPad : null;
+            if (pad == null || m_Anchor == null) return false;
+            var wt = m_HeldWeapon.transform;
+            float side = (m_Anchor.authoredForRightHand != m_IsLeft) ? 1f : -1f; // the finger comes in from the palm's side
+            // the pad (not the tip joint) touches the blade: the tip joint sits one finger radius in front of the face and
+            // a little past the blade's centre line on the far side
+            rest = pad.position;
+            pulled = pad.position - wt.forward * kTriggerTravel;
+            return true;
+        }
+        const float kTriggerTravel = 0.004f; // how far the pad point travels back as the trigger turns about its top
 
         void ResetGrasp()
         {
@@ -65,7 +143,7 @@ namespace VRRange.Hands
         }
 
         /// <summary>Poses one finger from explicit joint angles (degrees), with the thumb's spread and opposition at the metacarpal.</summary>
-        void ApplyJointAngles(int f, float a0, float a1, float a2, float a3, float spread, float opposition)
+        void ApplyJointAngles(int f, float a0, float a1, float a2, float a3, float spread, float opposition, float deviation = 0f)
         {
             var c = m_Fingers[f]; if (c == null) return;
             m_ChainJoint[0] = c.metacarpal; m_ChainJoint[1] = c.proximal; m_ChainJoint[2] = c.intermediate; m_ChainJoint[3] = c.distal;
@@ -79,6 +157,10 @@ namespace VRRange.Hands
                     rot = rot * Quaternion.AngleAxis((spread - 0.5f) * 2f * m_ThumbSpreadMaxDegrees * 0.5f, c.spreadAxisLocal);
                 if (f == 0 && j == 0 && opposition != 0f && c.oppositionAxisLocal.sqrMagnitude > 0f)
                     rot = rot * Quaternion.AngleAxis(opposition, c.oppositionAxisLocal);
+                // 0.5.1 trigger finger: sideways deviation at the knuckle, in the palm's plane (about the back-of-hand normal,
+                // expressed in the metacarpal's frame), so the finger can angle up into a trigger guard above the knuckle line
+                if (f == 1 && j == 1 && deviation != 0f && c.spreadAxisLocal.sqrMagnitude > 0f)
+                    rot = Quaternion.AngleAxis(deviation, c.spreadAxisLocal) * rot;
                 t.localRotation = rot;
             }
         }
@@ -112,10 +194,13 @@ namespace VRRange.Hands
             return n;
         }
 
+        /// <summary>Shapes the current IK ignores (the trigger finger's solve: the convex hulls that fill the trigger guard).</summary>
+        bool[] m_ShapeSkip;
+
         float MinGap(Vector3 p, List<ContactShape> extra)
         {
             float d = float.MaxValue;
-            for (int i = 0; i < m_Shapes.Count; i++) { float sd = SignedDistance(m_Shapes[i], p); if (sd < d) d = sd; }
+            for (int i = 0; i < m_Shapes.Count; i++) { if (m_ShapeSkip != null && i < m_ShapeSkip.Length && m_ShapeSkip[i]) continue; float sd = SignedDistance(m_Shapes[i], p); if (sd < d) d = sd; }
             if (extra != null) for (int i = 0; i < extra.Count; i++) { float sd = SignedDistance(extra[i], p); if (sd < d) d = sd; }
             return d;
         }
@@ -388,17 +473,22 @@ namespace VRRange.Hands
                 for (int u = 1; u <= 4; u++)
                 {
                     float g = MinGap(Vector3.Lerp(m_SegA[s], m_SegB[s], u * 0.25f), extra) - radius;
-                    if (g < -kPenetrateDepth) pen += (-g - kPenetrateDepth);
+                    float allow = m_IkTrigger && f == 1 ? kTriggerFingerContact : kPenetrateDepth; // the trigger finger may rest on the guard / frame
+                    if (g < -allow) pen += (-g - allow);
                 }
             }
             // a slight preference for straighter joints keeps the thumb from hooking (about 5 mm of tip distance for 60 deg)
             float bend = f == 0 ? (Mathf.Abs(m_IkP[1]) + Mathf.Abs(m_IkP[3])) * 0.00008f : 0f;
-            return Vector3.Distance(c.tip.position, target) + pen * 6f + bend;
+            if (m_IkTrigger && f == 1) return TriggerContactCost(c, target) + pen * 6f;
+            // 0.5.1: a wrapping fingertip hovering off the grip costs a little, so between two near-equal wraps the one whose tip
+            // rests on the grip wins (the AKM's middle finger flipped between a 7.6 mm and a 13 mm hold)
+            float hover = m_IkTipContact && f >= 2 ? Mathf.Max(0f, MinGap(c.tip.position, extra) - radius) * 0.5f : 0f;
+            return Vector3.Distance(c.tip.position, target) + pen * 6f + bend + hover;
         }
 
         // parameter vector: 0 metacarpal (thumb), 1 proximal, 2 intermediate, 3 distal, 4 opposition (thumb), 5 spread (thumb)
         readonly float[] m_IkP = new float[6];
-        void IkApply(int f, float[] p) => ApplyJointAngles(f, p[0], p[1], p[2], p[3], f == 0 ? p[5] : m_TargetSpread, f == 0 ? p[4] : 0f);
+        void IkApply(int f, float[] p) => ApplyJointAngles(f, p[0], p[1], p[2], p[3], f == 0 ? p[5] : m_TargetSpread, f == 0 ? p[4] : 0f, f == 1 && m_IkTrigger ? p[4] : 0f);
 
         /// <summary>Coordinate-descent IK from a few seeds; returns the final cost and leaves the best parameters in outP.</summary>
         float SolveIk(int f, Vector3 target, List<ContactShape> extra, float[] lo, float[] hi, float[][] seeds, float[] outP)
@@ -428,7 +518,7 @@ namespace VRRange.Hands
                     for (int i = 0; i < 6; i++)
                     {
                         if (hi[i] - lo[i] < 1e-5f) continue;
-                        if (f != 0 && (i == 0 || i == 4 || i == 5)) continue;
+                        if (f != 0 && (i == 0 || i == 5 || (i == 4 && !(f == 1 && m_IkTrigger)))) continue;
                         if (i == 2 && c.intermediate == null) continue;
                         for (int dir = -1; dir <= 1; dir += 2)
                         {
@@ -466,7 +556,8 @@ namespace VRRange.Hands
             float lossy = Mathf.Max(1e-5f, gt.lossyScale.x);
             float r = m_FingerRadius / lossy;
             float[] lo = { 0f, -5f, 0f, 0f, 0f, 0f }, hi = { 0f, kFingerMax[1], kFingerMax[2], kFingerMax[3], 0f, 0f };
-            float[][] seeds = { new[] { 0f, 30f, 30f, 20f, 0f, 0f }, new[] { 0f, 60f, 70f, 40f, 0f, 0f }, new[] { 0f, 80f, 90f, 60f, 0f, 0f } };
+            float[][] seeds = { new[] { 0f, 30f, 30f, 20f, 0f, 0f }, new[] { 0f, 60f, 70f, 40f, 0f, 0f }, new[] { 0f, 80f, 90f, 60f, 0f, 0f },
+                                new[] { 0f, 12f, 40f, 50f, 0f, 0f }, new[] { 0f, 20f, 45f, 45f, 0f, 0f } }; // 0.5.1: tip-curled wraps (thin grips)
             var p = new float[6];
             for (int f = 1; f < 5; f++)
             {
@@ -475,7 +566,10 @@ namespace VRRange.Hands
                 var knuckle = gt.InverseTransformPoint(m_Fingers[f].proximal.position);
                 var tl = new Vector3(ctr.x - side * (half.x + r), Mathf.Clamp(knuckle.y, ctr.y - half.y + r, ctr.y + half.y - r), ctr.z + half.z * 0.5f);
                 var target = gt.TransformPoint(tl);
-                float cost = SolveIk(f, target, null, lo, hi, seeds, p);
+                m_IkTipContact = true;
+                float cost;
+                try { cost = SolveIk(f, target, null, lo, hi, seeds, p); }
+                finally { m_IkTipContact = false; }
                 TouchPass(f, p, null, lo, hi);
                 for (int j = 0; j < 4; j++) m_GraspTargetDeg[f, j] = p[j];
                 m_GraspOn[f] = true;
@@ -487,16 +581,48 @@ namespace VRRange.Hands
             {
                 // the trigger finger rests with its pad on the trigger, through the guard's opening (the player's real finger rests on
                 // the controller trigger); pulling the trigger blends it into the trigger curl. Without a trigger part: along the frame.
-                var anim = m_HeldWeapon != null ? m_HeldWeapon.GetComponentInChildren<WeaponAnimator>() : null;
-                var trig = anim != null ? anim.TriggerTransform : null;
-                Vector3 targetI = trig != null ? trig.position : gt.TransformPoint(new Vector3(ctr.x + side * (half.x + r), ctr.y + half.y + r * 1.2f, ctr.z + half.z + 0.05f / lossy));
-                float costI = SolveIk(1, targetI, null, lo, hi, new[] { new[] { 0f, 0f, 0f, 0f, 0f, 0f }, new[] { 0f, 30f, 30f, 20f, 0f, 0f }, new[] { 0f, 50f, 50f, 30f, 0f, 0f } }, p);
-                for (int j = 0; j < 4; j++) m_IndexRestDeg[j] = p[j];
+                // 0.5.1: the trigger pad (the blade's front face, built per weapon from its trigger mesh / layout) is the target;
+                // the old target was the trigger part's pivot, which on the pistol and rifle is the weapon origin
+                bool onTrigger = TryGetTriggerTarget(out var targetI, out var pulledI);
+                if (!onTrigger) { targetI = gt.TransformPoint(new Vector3(ctr.x + side * (half.x + r), ctr.y + half.y + r * 1.2f, ctr.z + half.z + 0.05f / lossy)); pulledI = targetI; }
+                // a trigger finger may lift at its knuckle (hyperextension, up to 30 deg) to reach into the guard, and hook tightly
+                // when the knuckle sits close behind the trigger (SMG, bolt action)
+                var loI = (float[])lo.Clone(); loI[1] = -30f; loI[4] = -35f;
+                var hiI = (float[])hi.Clone(); hiI[4] = 35f;
+                var seedsI = new[] { new[] { 0f, 0f, 0f, 0f, 0f, 0f }, new[] { 0f, 30f, 30f, 20f, 0f, 0f }, new[] { 0f, 50f, 50f, 30f, 0f, 0f }, new[] { 0f, 20f, 60f, 40f, 0f, 0f },
+                                     new[] { 0f, -20f, 40f, 30f, 0f, 0f }, new[] { 0f, -10f, 70f, 50f, 0f, 0f }, new[] { 0f, 10f, 90f, 60f, 0f, 0f }, new[] { 0f, -25f, 20f, 20f, 0f, 0f },
+                                     new[] { 0f, 10f, 40f, 30f, 15f, 0f }, new[] { 0f, 10f, 40f, 30f, -15f, 0f }, new[] { 0f, 25f, 60f, 40f, 20f, 0f }, new[] { 0f, 25f, 60f, 40f, -20f, 0f } };
+                // the convex contact hulls round the frame fill the guard opening and contain the trigger itself: the trigger finger
+                // ignores the ones at the trigger (it goes into the guard); every other volume still keeps it out of the weapon
+                if (onTrigger)
+                {
+                    m_ShapeSkip = new bool[m_Shapes.Count];
+                    for (int i = 0; i < m_Shapes.Count; i++) m_ShapeSkip[i] = SignedDistance(m_Shapes[i], targetI) < 0.002f || SignedDistance(m_Shapes[i], pulledI) < 0.002f; // only volumes that contain the trigger (they fill the open guard); the frame and the guard bar stay solid
+                }
+                float costI;
+                var pp = new float[6]; float costP;
+                if (onTrigger)
+                {
+                    var wtr = m_HeldWeapon.transform;
+                    m_IkTrigger = true; m_IkForward = wtr.forward; m_IkAcross = -wtr.right * side; // across: from the palm's side to the far side
+                }
+                try
+                {
+                    costI = SolveIk(1, targetI, null, loI, hiI, seedsI, p);
+                    for (int j = 0; j < 4; j++) m_IndexRestDeg[j] = p[j];
+                    m_IndexRestDev = onTrigger ? p[4] : 0f;
+                    costP = SolveIk(1, pulledI, null, loI, hiI, new[] { (float[])p.Clone(), new[] { 0f, p[1] + 10f, p[2] + 15f, p[3] + 10f, p[4], 0f } }, pp);
+                }
+                finally { m_ShapeSkip = null; m_IkTrigger = false; }
+                for (int j = 0; j < 4; j++) m_IndexPullDeg[j] = pp[j];
+                m_IndexPullDev = onTrigger ? pp[4] : 0f;
+                ApplyJointAngles(1, 0f, p[1], p[2], p[3], m_TargetSpread, 0f, m_IndexRestDev);
                 m_IndexRestOn = true;
-                sb.Append($"Index rest: IK {p[1]:0}/{p[2]:0}/{p[3]:0} deg, tip {costI * 1000f:0} mm from {(trig != null ? "the trigger" : "the frame line")} [{DescribeSegments(1, null)}]; ");
+                IndexTriggerError = onTrigger ? costI : -1f; IndexPullError = onTrigger ? costP : -1f;
+                sb.Append($"Index rest: IK {p[1]:0}/{p[2]:0}/{p[3]:0} deg, tip {costI * 1000f:0} mm from {(onTrigger ? "the trigger pad" : "the frame line")}, pulled {pp[1]:0}/{pp[2]:0}/{pp[3]:0} deg {costP * 1000f:0} mm [{DescribeSegments(1, null)}]; ");
             }
             if (stage != 0) return true;
-            for (int f = 1; f < 5; f++) { if (m_GraspOn[f]) ApplyJointAngles(f, 0f, m_GraspTargetDeg[f, 1], m_GraspTargetDeg[f, 2], m_GraspTargetDeg[f, 3], m_TargetSpread, 0f); else if (f == 1 && m_IndexRestOn) ApplyJointAngles(1, 0f, m_IndexRestDeg[1], m_IndexRestDeg[2], m_IndexRestDeg[3], m_TargetSpread, 0f); else ApplyFingerCurl(f, m_TargetCurl[f], m_TargetSpread, 0f, 0f); }
+            for (int f = 1; f < 5; f++) { if (m_GraspOn[f]) ApplyJointAngles(f, 0f, m_GraspTargetDeg[f, 1], m_GraspTargetDeg[f, 2], m_GraspTargetDeg[f, 3], m_TargetSpread, 0f); else if (f == 1 && m_IndexRestOn) ApplyJointAngles(1, 0f, m_IndexRestDeg[1], m_IndexRestDeg[2], m_IndexRestDeg[3], m_TargetSpread, 0f, m_IndexRestDev); else ApplyFingerCurl(f, m_TargetCurl[f], m_TargetSpread, 0f, 0f); }
             m_ThumbObstacles.Clear(); RefreshOwnShapes();
             for (int k = 0; k < m_OwnShapes.Count; k++) { var nm = m_OwnShapeNames[k]; if (nm.Length >= 4 && (nm.StartsWith("Seg") || nm.StartsWith("Knu")) && nm[3] != '0') m_ThumbObstacles.Add(m_OwnShapes[k]); }
             var th = m_Fingers[0];
@@ -507,6 +633,17 @@ namespace VRRange.Hands
                 // without passing through it: the thumb lies forward along the near side of the frame, just above the grip, resting on it
                 var tl = new Vector3(ctr.x + side * (half.x + rt), ctr.y + half.y, ctr.z + half.z * 1.5f);
                 var target = gt.TransformPoint(tl);
+                // 0.5.1: the trigger finger now goes into the guard; where its path runs through the thumb's spot (AKM), the thumb
+                // lies along the frame just above it instead (thumbs-forward grip: thumb over the trigger finger)
+                var ix = m_Fingers[1];
+                if (m_IndexRestOn && ix != null && ix.proximal != null && ix.tip != null)
+                {
+                    float clear = m_FingerRadius * 2.2f;
+                    int lift = 0;
+                    for (; lift < 7 && IndexPathDistance(ix, target) < clear; lift++) { tl.y += 0.003f / lossy; target = gt.TransformPoint(tl); }
+                    // lifted clear of the trigger finger: keep going until the spot rests on the frame (not in the air below it)
+                    if (lift > 0) for (int more = 0; more < 8 && MinGap(target, null) > rt * lossy * 1.3f; more++) { tl.y += 0.003f / lossy; target = gt.TransformPoint(tl); }
+                }
                 float[] tlo = { -20f, -20f, -20f, -20f, -70f, 0f }, thi = { kThumbMax[0], kThumbMax[1], kThumbMax[2], kThumbMax[3], 90f, 1f };
                 float[][] tseeds = { new[] { 0f, 0f, 0f, 0f, -30f, 0.5f }, new[] { 10f, 20f, 20f, 20f, 0f, 0.5f }, new[] { 10f, 20f, 20f, 30f, 30f, 0.3f }, new[] { 0f, 10f, 10f, 10f, 60f, 0.5f } };
                 float cost = SolveIk(0, target, m_ThumbObstacles, tlo, thi, tseeds, p);

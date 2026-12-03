@@ -49,9 +49,13 @@ Left stick = teleport · Right stick = snap turn.
 
 - **0.5.0 armory wall:** every weapon hangs on the armory wall on the left (between the booths and the counter) above its
   name plate; a dropped weapon returns to its hook.
-- **0.5.0 manual reload:** A/X drops the magazine (it keeps its rounds). Grip a fresh one from the pouch on your hip (belt)
-  or the tray on your shooting bench with the free hand and push it up into the magwell. The sniper takes a stripper clip
-  pushed into the right side of its action.
+- **Manual reload (0.5.0, 0.5.1):** A/X drops the magazine (it keeps its rounds). Take a fresh one from the tray on your
+  shooting bench (a magazine for every weapon, refilled automatically) or grip the pouch on your hip, and push it up into
+  the magwell. The sniper takes a stripper clip pushed into the right side of its action, then work the bolt.
+- **0.5.1 ammo counter:** the counter on the weapon hides while you aim and shows when you lower or tilt the gun, after a
+  reload, or when it is empty.
+- **0.5.1 touch:** touch the booth tablet with your index fingertip (a free hand points when it comes near), or point the
+  ray at it and pull the trigger.
 - **0.5.0 heavy weapons:** the rifle, AKM and sniper fired one-handed for 2 s are torn out of the hand. Use both hands.
 - **0.5.0 booth tablets:** the tablet in each booth is the menu: Free Practice (target type, distance, motion, speed),
   Challenges, Results, Radio and Help.

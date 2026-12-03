@@ -215,6 +215,51 @@ namespace VRRange.Editor
             }
         }
 
+        /// <summary>
+        /// 0.5.1 renderer budget: merges the given mesh objects into one renderer on <paramref name="host"/> (one submesh per
+        /// distinct material, in the host's local space), saves the mesh as an asset and destroys the originals.
+        /// </summary>
+        public static GameObject Merge(GameObject host, string meshName, IList<MeshFilter> parts, int layer)
+        {
+            var mats = new List<Material>(); var perMat = new List<List<CombineInstance>>();
+            var toHost = host.transform.worldToLocalMatrix;
+            foreach (var mf in parts)
+            {
+                if (mf == null || mf.sharedMesh == null) continue;
+                var mr = mf.GetComponent<MeshRenderer>(); var m = mr != null ? mr.sharedMaterial : null;
+                int i = mats.IndexOf(m); if (i < 0) { mats.Add(m); perMat.Add(new List<CombineInstance>()); i = mats.Count - 1; }
+                perMat[i].Add(new CombineInstance { mesh = mf.sharedMesh, transform = toHost * mf.transform.localToWorldMatrix });
+            }
+            var subs = new List<CombineInstance>();
+            foreach (var list in perMat) { var sub = new Mesh(); sub.CombineMeshes(list.ToArray(), true, true); subs.Add(new CombineInstance { mesh = sub, transform = Matrix4x4.identity }); }
+            var merged = new Mesh { name = meshName };
+            merged.CombineMeshes(subs.ToArray(), false, false);
+            merged.RecalculateBounds();
+            foreach (var s in subs) Object.DestroyImmediate(s.mesh);
+            string path = $"{RangePaths.Meshes}/{meshName}.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing != null) { existing.Clear(); EditorUtility.CopySerialized(merged, existing); Object.DestroyImmediate(merged); merged = existing; EditorUtility.SetDirty(existing); }
+            else { RangePaths.EnsureFolder(RangePaths.Meshes); AssetDatabase.CreateAsset(merged, path); }
+            var go = new GameObject(meshName); go.layer = layer; go.transform.SetParent(host.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = merged;
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray();
+            foreach (var mf in parts)
+            {
+                if (mf == null) continue;
+                // keep the parts' box colliders (collider-only children at the parts' poses)
+                var bc = mf.GetComponent<BoxCollider>();
+                if (bc != null)
+                {
+                    var c = new GameObject("Col_" + mf.name); c.layer = mf.gameObject.layer; c.transform.SetParent(go.transform, false);
+                    c.transform.SetPositionAndRotation(mf.transform.position, mf.transform.rotation); c.transform.localScale = mf.transform.lossyScale;
+                    var nc = c.AddComponent<BoxCollider>(); nc.center = bc.center; nc.size = bc.size; nc.isTrigger = bc.isTrigger;
+                    var tag = mf.GetComponent<VRRange.Core.SurfaceMaterialTag>(); if (tag != null) c.AddComponent<VRRange.Core.SurfaceMaterialTag>().surface = tag.surface;
+                }
+                Object.DestroyImmediate(mf.gameObject);
+            }
+            return go;
+        }
+
         static void Save(Mesh mesh, string path, bool create)
         {
             if (create) { RangePaths.EnsureFolder(RangePaths.Meshes); AssetDatabase.CreateAsset(mesh, path); }

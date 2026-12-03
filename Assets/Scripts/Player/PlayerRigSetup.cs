@@ -59,6 +59,16 @@ namespace VRRange.Player
                 nf.farAttachMode = InteractorFarAttachMode.Near;
                 Debug.Log($"[VRRange] {nf.name}: grab casters now include the Weapon layer (near {(nf.nearInteractionCaster as SphereInteractionCaster)?.physicsLayerMask.value}, far {(nf.farInteractionCaster as CurveInteractionCaster)?.raycastMask.value})");
             }
+            // 0.5.1: touch the booth tablets with the visible index fingertip (the rig's poke interactors poke from it)
+            foreach (var hand in m_Origin.GetComponentsInChildren<VRRange.Hands.HandPresence>(true))
+            {
+                var scope = hand.transform.parent != null ? hand.transform.parent : hand.transform;
+                var poke = scope.GetComponentInChildren<UnityEngine.XR.Interaction.Toolkit.Interactors.XRPokeInteractor>(true);
+                if (poke == null) { Debug.LogWarning($"[VRRange] {hand.name}: no poke interactor on its controller; tablets need the ray"); continue; }
+                var fp = hand.GetComponent<VRRange.Hands.FingertipPoke>(); if (fp == null) fp = hand.gameObject.AddComponent<VRRange.Hands.FingertipPoke>();
+                fp.Configure(hand, poke);
+                Debug.Log($"[VRRange] {hand.name}: poke interactor '{poke.name}' now pokes from the index fingertip (UI touch on)");
+            }
             if (!XRSettings.enabled) Debug.LogWarning("[VRRange] XR is not active (XRSettings.enabled == false). On device this means OpenXR did not initialise.");
 
             m_FloorOffset = Mathf.Clamp(SafeGetPref(), -k_MaxOffset, k_MaxOffset);

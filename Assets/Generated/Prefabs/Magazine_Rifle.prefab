@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 2142513570698573950}
   - component: {fileID: 8801727405088416942}
   - component: {fileID: 4468610437990800626}
-  - component: {fileID: 5675887411673901093}
+  - component: {fileID: 6119131677789137135}
   - component: {fileID: 9134212145589846635}
   m_Layer: 8
   m_Name: Magazine_Rifle
@@ -221,7 +221,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.020590976, y: 0.18436098, z: 0.0872584}
   m_Center: {x: 0, y: -0.09218049, z: 0}
---- !u!114 &5675887411673901093
+--- !u!114 &6119131677789137135
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -230,9 +230,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 7404116682638674823}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
+  m_Script: {fileID: 11500000, guid: 0f319a7e1121fbb4392653bbed19e40f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable
+  m_EditorClassIdentifier: VRRange.Runtime::VRRange.Weapons.MagazineGrabInteractable
   m_InteractionManager: {fileID: 0}
   m_Colliders: []
   m_InteractionLayers:
@@ -350,6 +350,8 @@ MonoBehaviour:
   m_LimitAngularVelocity: 0
   m_MaxLinearVelocityDelta: 10
   m_MaxAngularVelocityDelta: 20
+  m_PalmHeight: 0.4
+  m_TopClearance: 0.075
 --- !u!114 &9134212145589846635
 MonoBehaviour:
   m_ObjectHideFlags: 0

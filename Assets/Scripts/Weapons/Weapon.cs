@@ -38,7 +38,11 @@ namespace VRRange.Weapons
         [SerializeField] Transform m_MagWell;
         [SerializeField] Magazine m_MagazinePrefab;
         [Tooltip("How close (metres) a held magazine's feed end must come to the magwell to seat.")]
-        [SerializeField, Range(0.02f, 0.15f)] float m_InsertRadius = 0.065f;
+        [SerializeField, Range(0.02f, 0.15f)] float m_InsertRadius = 0.075f;
+        [Tooltip("Minimum cosine between the held magazine's up and the magwell's up for it to seat (0.3 = within ~72 deg).")]
+        [SerializeField, Range(0f, 0.95f)] float m_InsertAlignment = 0.3f;
+        [Tooltip("Translucent material for the ghost magazine shown in the magwell while a fresh one is brought close.")]
+        [SerializeField] Material m_GhostMaterial;
 
         XRGrabInteractable m_Grab;
         FireMode m_FireMode = FireMode.Semi;
@@ -49,7 +53,9 @@ namespace VRRange.Weapons
         float m_NextFireTime;
         XRBaseInputInteractor m_LastPrimary;
         // one-handed firing string (heavy weapons are wrenched out of the hand when it lasts too long)
-        float m_StreakStart = -1f, m_StreakLast = -10f, m_NoRegrabUntil;
+        float m_StreakStart = -1f, m_StreakLast = -10f, m_NoRegrabUntil, m_StreakLimit = 1f;
+        /// <summary>The wrench limit drawn for the current one-handed string (seconds).</summary>
+        public float CurrentWrenchLimit => m_StreakLimit;
         bool m_WrenchPending;
 
         /// <summary>The weapon most recently picked up by a hand (the magazine pouches fall back to it).</summary>
@@ -125,7 +131,10 @@ namespace VRRange.Weapons
         }
 
         public void SetEjectionPort(Transform port) { m_EjectionPort = port; }
-        public void SetMagazine(Transform magWell, Magazine prefab) { m_MagWell = magWell; m_MagazinePrefab = prefab; }
+        public void SetMagazine(Transform magWell, Magazine prefab, Material ghost = null) { m_MagWell = magWell; m_MagazinePrefab = prefab; if (ghost != null) m_GhostMaterial = ghost; }
+        /// <summary>The ghost magazine in the magwell is showing (a matching magazine is near an empty magwell).</summary>
+        public bool IsGhostShowing => m_Ghost != null && m_Ghost.activeSelf;
+        GameObject m_Ghost; float m_NextSeatLog;
 
         /// <summary>True when the given interactor is one of the hands holding this weapon.</summary>
         public bool IsHeldBy(IXRInteractor interactor)
@@ -229,7 +238,7 @@ namespace VRRange.Weapons
         void Update()
         {
             if (m_Definition == null) return;
-            if (CanAcceptMagazine) TrySeatHeldMagazine();
+            if (CanAcceptMagazine) TrySeatHeldMagazine(); else if (m_Ghost != null && m_Ghost.activeSelf) m_Ghost.SetActive(false);
             var hand = PrimaryHandInteractor;
             if (hand == null) { m_TriggerHeld = false; return; }
 
@@ -294,7 +303,7 @@ namespace VRRange.Weapons
             PlayClip(m_Definition.fireClip, m_Definition.fireVolume, 0.06f);
             float gripScale = m_Handling != null ? Mathf.Lerp(1.15f, 0.85f, m_Handling.TwoHandBlend) : 1f; // unsupported shots kick the hand harder
             // a heavy weapon fired one-handed shakes the hand harder the longer the string lasts: the warning before it is wrenched away
-            if (m_Definition.oneHandWrenchSeconds > 0f && HandCount == 1) gripScale *= 1f + Mathf.Clamp01(OneHandedFiringSeconds / m_Definition.oneHandWrenchSeconds) * 0.6f;
+            if (m_Definition.oneHandWrenchSeconds > 0f && HandCount == 1) gripScale *= 1f + Mathf.Clamp01(OneHandedFiringSeconds / Mathf.Max(0.1f, m_StreakLimit)) * 0.6f;
             SendHaptics(m_Definition.hapticAmplitude * gripScale, m_Definition.hapticDuration);
             if (IsBoltAction) m_BoltNeedsCycle = true; // the case stays in the chamber until the bolt is worked
             else
@@ -404,17 +413,49 @@ namespace VRRange.Weapons
         /// <summary>A hand-held magazine for this weapon whose feed end is at the magwell (and pointing the right way) seats itself.</summary>
         void TrySeatHeldMagazine()
         {
-            if (m_MagWell == null || Magazine.Active.Count == 0) return;
-            var list = Magazine.Active;
-            for (int i = 0; i < list.Count; i++)
+            bool near = false;
+            if (m_MagWell != null && Magazine.Active.Count > 0)
             {
-                var m = list[i];
-                if (m == null || m.IsConsumed || !m.IsHeld || m.WeaponId != m_Definition.weaponId) continue;
-                if ((m.InsertPoint.position - m_MagWell.position).sqrMagnitude > m_InsertRadius * m_InsertRadius) continue;
-                if (Vector3.Dot(m.InsertPoint.up, m_MagWell.up) < 0.45f) continue; // feed end first, roughly upright to the gun
-                InsertMagazine(m);
-                return;
+                var list = Magazine.Active;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var m = list[i];
+                    if (m == null || m.IsConsumed || !m.IsHeld || m.WeaponId != m_Definition.weaponId) continue;
+                    float d = Vector3.Distance(m.InsertPoint.position, m_MagWell.position);
+                    float align = Vector3.Dot(m.InsertPoint.up, m_MagWell.up);
+                    if (d < 0.3f) near = true; // a fresh magazine is coming: show where it goes
+                    if (d <= m_InsertRadius && align >= m_InsertAlignment) { InsertMagazine(m); near = false; break; }
+                    // headset diagnostics: why a magazine held at the magwell does not seat
+                    if (d < 0.15f && Time.unscaledTime >= m_NextSeatLog)
+                    {
+                        m_NextSeatLog = Time.unscaledTime + 1f;
+                        Debug.Log($"[VRRange] {DisplayName}: magazine {d * 1000f:0} mm from the magwell, alignment {align:0.00} (seats within {m_InsertRadius * 1000f:0} mm and {m_InsertAlignment:0.00})");
+                    }
+                }
             }
+            ShowGhost(near);
+        }
+
+        /// <summary>The ghost: a translucent copy of the magazine, seated in the magwell, while a matching one is brought close.</summary>
+        void ShowGhost(bool on)
+        {
+            if (!on) { if (m_Ghost != null && m_Ghost.activeSelf) m_Ghost.SetActive(false); return; }
+            if (m_Ghost == null)
+            {
+                if (m_MagazinePrefab == null || m_GhostMaterial == null || m_MagWell == null) return;
+                var vis = m_MagazinePrefab.transform.Find("Visual");
+                if (vis == null) return;
+                m_Ghost = Instantiate(vis.gameObject, m_MagWell, false);
+                m_Ghost.name = "GhostMagazine";
+                m_Ghost.transform.localPosition = vis.localPosition; m_Ghost.transform.localRotation = vis.localRotation; m_Ghost.transform.localScale = vis.localScale;
+                foreach (var r in m_Ghost.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var mats = new Material[r.sharedMaterials.Length]; for (int k = 0; k < mats.Length; k++) mats[k] = m_GhostMaterial;
+                    r.sharedMaterials = mats; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                foreach (var c in m_Ghost.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            }
+            if (!m_Ghost.activeSelf) m_Ghost.SetActive(true);
         }
 
         /// <summary>
@@ -427,6 +468,8 @@ namespace VRRange.Weapons
             var free = m.HandHolding;
             if (UsesDetachableMagazine)
             {
+                // a bolt action that has run dry has nothing in the chamber: the bolt must be worked to load from the new magazine
+                if (IsBoltAction && m_Rounds <= 0 && m.Rounds > 0) m_BoltNeedsCycle = true;
                 m_HasMagazine = true; m_Rounds = m.Rounds;
                 m.Consume();
                 m_Animator?.SetMagazinePresent(true);
@@ -457,10 +500,17 @@ namespace VRRange.Weapons
         // ---- one-handed control: heavy weapons are wrenched out of a hand that fires them alone for too long ----
         void TrackOneHandedFire()
         {
-            float limit = m_Definition.oneHandWrenchSeconds;
-            if (limit <= 0f) return;
+            float limit = m_StreakLimit;
+            if (m_Definition.oneHandWrenchSeconds <= 0f) return;
             if (HandCount != 1) { m_StreakStart = -1f; return; }
-            if (m_StreakStart < 0f || Time.time - m_StreakLast > StreakGap) m_StreakStart = Time.time;
+            if (m_StreakStart < 0f || Time.time - m_StreakLast > StreakGap)
+            {
+                m_StreakStart = Time.time;
+                // each string gets its own limit: the shooter cannot learn a safe count of one-handed shots
+                float lo = m_Definition.oneHandWrenchSeconds, hi = Mathf.Max(lo, m_Definition.oneHandWrenchMaxSeconds);
+                m_StreakLimit = UnityEngine.Random.Range(lo, hi);
+                limit = m_StreakLimit;
+            }
             m_StreakLast = Time.time;
             if (Time.time - m_StreakStart >= limit) m_WrenchPending = true; // released after this shot's events, in Update
         }

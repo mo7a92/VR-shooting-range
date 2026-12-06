@@ -64,7 +64,7 @@ namespace VRRange.Editor
             var font = UiBuilder.GetFont();
             // 0.5.1: real magazines for every weapon (the old tray held three decor copies and handed out magazines on a grip
             // that a real hand could never register). Slot widths follow each magazine lying on its side.
-            var names = new[] { ("AKM", "AKM"), ("Rifle", "RIFLE"), ("SMG", "SMG"), ("Pistol", "PISTOL"), ("Sniper", "SNIPER CLIP") };
+            var names = new[] { ("AKM", "AKM"), ("Rifle", "RIFLE"), ("SMG", "SMG"), ("Pistol", "PISTOL"), ("Sniper", "SNIPER") };
             var prefabs = names.Select(n => (n.Item2, AssetDatabase.LoadAssetAtPath<GameObject>($"{RangePaths.Prefabs}/Magazine_{n.Item1}.prefab"))).Where(p => p.Item2 != null).ToArray();
             var lay = Quaternion.Euler(0f, 0f, 90f) * Quaternion.Euler(-90f, 0f, 0f); // on its side: feed end to the front, body running back
             const float gap = 0.022f, td = 0.27f, baseTop = 0.015f;

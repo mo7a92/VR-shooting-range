@@ -80,7 +80,16 @@ namespace VRRange.Editor
                 prefab = BuildBoxMagazine(id, display, def, root, magazinePart, well, b);
             }
             var wellGo = EditorRefs.Child(root, "MagWell", well);
-            weapon.SetMagazine(wellGo.transform, prefab);
+            weapon.SetMagazine(wellGo.transform, prefab, GhostMaterial());
+        }
+
+        /// <summary>0.5.2: translucent amber for the ghost magazine shown in an empty magwell while a fresh one is brought close.</summary>
+        static Material GhostMaterial()
+        {
+            var m = MaterialLibrary.UnlitTexture("MagazineGhost", null, true, false);
+            m.SetColor("_BaseColor", new Color(1f, 0.72f, 0.2f, 0.32f));
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         static GameObject NewMagazineRoot(string display, float mass)
@@ -95,7 +104,7 @@ namespace VRRange.Editor
         static void AddGrab(GameObject go, Vector3 gripLocal)
         {
             var grip = EditorRefs.Child(go, "Grip", gripLocal);
-            var grab = go.AddComponent<XRGrabInteractable>();
+            var grab = go.AddComponent<MagazineGrabInteractable>(); // 0.5.2: held in the fist of whichever hand grabs it
             grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
             grab.useDynamicAttach = false; grab.attachTransform = grip.transform;
             grab.throwOnDetach = true; grab.retainTransformParent = false; grab.attachEaseInTime = 0f; grab.trackScale = false;

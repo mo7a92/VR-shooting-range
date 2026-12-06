@@ -145,6 +145,8 @@ namespace VRRange.UI
             m_Sb.Append("\nBullseyes ").Append(r.stats.bullseyes).Append("    Best combo ").Append(r.bestCombo).Append("    Time ").Append(FormatTime(r.stats.elapsedSeconds));
             m_Sb.Append("\nDifficulty ").Append(r.difficulty);
             m_Sb.Append(r.isNewPersonalBest ? "\n<color=#F5C81A><b>NEW PERSONAL BEST!</b></color>" : $"\nPersonal best: {r.personalBest}");
+            m_Sb.Append(r.maxPossibleScore > 0 ? "\n<size=72%><color=#B8BEC8>Grade: S from 90 % of the maximum score, A 75 %, B 55 %, C 35 %, else D</color></size>"
+                                               : "\n<size=72%><color=#B8BEC8>Grade by hit rate: S from 90 %, A 75 %, B 55 %, C 35 %, else D</color></size>");
             SetText(resultsBody, m_Sb.ToString());
             ShowPage(TabletPage.Results);
         }
@@ -187,10 +189,42 @@ namespace VRRange.UI
             if (endChallengeButton != null) endChallengeButton.interactable = challenge;
             if (accuracyButton != null) accuracyButton.interactable = !challenge;
             if (movingButton != null) movingButton.interactable = !challenge;
-            int best = GameModeManager.PersonalBest(gm.CurrentMode == GameMode.FreePractice ? GameMode.AccuracyChallenge : gm.CurrentMode, gm.CurrentDifficulty);
-            SetText(bestLabel, best > 0 ? $"Personal best ({gm.CurrentDifficulty}): {best}" : $"No personal best on {gm.CurrentDifficulty} yet");
-            SetText(challengeNote, challenge ? $"{ModeName(gm.CurrentMode)} in progress" : "Accuracy: 20 shots at 10 m.   Moving: 60 s of moving targets.");
+            var d = gm.CurrentDifficulty;
+            int bestAcc = GameModeManager.PersonalBest(GameMode.AccuracyChallenge, d), bestMov = GameModeManager.PersonalBest(GameMode.MovingTargetChallenge, d);
+            SetText(bestLabel, $"Your best on {d}:  Accuracy {(bestAcc > 0 ? bestAcc.ToString() : "-")}   Moving {(bestMov > 0 ? bestMov.ToString() : "-")}");
+            SetText(challengeNote, challenge ? $"<b>{ModeName(gm.CurrentMode)} in progress</b> on {d}.\n{DifficultyDetails(gm.Settings, d)}" : DifficultyDetails(gm.Settings, d));
+            LabelDifficultyButtons(gm.Settings);
             if (!m_HasResults && resultsPracticeButton != null) resultsPracticeButton.interactable = true;
+        }
+
+        /// <summary>
+        /// 0.5.2: what a difficulty means, in numbers from the game settings: the Accuracy Challenge's target distance and the
+        /// Moving Target Challenge's speed, sideways travel, pop-up time and score multiplier.
+        /// </summary>
+        public static string DifficultyDetails(GameModeSettings s, Difficulty d)
+        {
+            if (s == null) return "";
+            var p = s.Profile(d);
+            int shots = s.accuracyChallengeShots;
+            return $"<b><color=#FAB833>{d.ToString().ToUpperInvariant()}</color></b>\n" +
+                   $"<b>Accuracy:</b> {shots} shots at a still bullseye {s.AccuracyDistance(d):0} m away. Score out of {shots * 10}, grade S to D.\n" +
+                   $"<b>Moving targets:</b> {s.movingChallengeSeconds} s. Targets move at {p.moveSpeed:0.0} m/s up to {p.lateralRange:0.0} m to each side, " +
+                   $"pop-ups stay up {p.popUpExposure:0.#} s. Every hit scores x{p.scoreMultiplier:0.#}.";
+        }
+
+        bool m_DifficultyLabelled;
+        void LabelDifficultyButtons(GameModeSettings s)
+        {
+            if (m_DifficultyLabelled || s == null || difficultyButtons == null) return;
+            m_DifficultyLabelled = true;
+            for (int i = 0; i < difficultyButtons.Length && i < 3; i++)
+            {
+                var d = (Difficulty)i; var p = s.Profile(d);
+                var t = difficultyButtons[i] != null ? difficultyButtons[i].GetComponentInChildren<TMP_Text>(true) : null;
+                if (t == null) continue;
+                t.text = $"{d}\n<size=60%>{s.AccuracyDistance(d):0} m  |  x{p.scoreMultiplier:0.#}</size>";
+                t.enableWordWrapping = true; t.lineSpacing = -10f;
+            }
         }
 
         void Update()

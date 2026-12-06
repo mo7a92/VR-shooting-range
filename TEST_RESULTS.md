@@ -5,6 +5,54 @@ Honest record of what was verified and how. Two stages so far: a cloud *static* 
 through Unity's command-line activation and returned afterwards). Stage 5 adds the first PCVR headset sessions
 (Quest 2 via Virtual Desktop); stages 6 to 10 are the headset-feedback rounds (PCVR only); the standalone Quest APK has still not run on a headset.
 
+## Stage 13: 0.5.2 — AKM and sniper reloads, a proper magazine hold, clear challenge difficulties, unpredictable wrench (2026-12-06, PCVR only) — **ACCEPTED by the tests, headset check pending**
+**Starting point:** `fc630cb` (0.5.1). The 0.4.1 save point (`v0.4.1-save`) is unchanged.
+
+**Status:**
+- EditMode **40 / 40**.
+- PlayMode: the full run gave **97 / 98**. The one failure was `RapidRifleFireAccumulatesMuzzleClimbAndTheSupportHandReducesIt`: the new short wrench window tore the rifle away during its one-handed 10-shot recoil burst. The test now turns the wrench off for its duration and restores it afterwards; rerun **6 / 6** together with the hand test.
+- The hand acceptance test (`HandPenetrationTests`) passed **two consecutive runs**: the full PlayMode run, then the rerun.
+- Windows build 0.5.2: `Build Finished, Result: Success`.
+- Scene budget: 826 active renderers, 79 distinct materials.
+
+**Owner's findings and what was done:**
+1. **"The AKM magazine can't be loaded; the sniper magazine won't drop off the gun."**
+   - **Sniper:** it now has a detachable box magazine, split out of its own mesh (1.9 × 5.2 × 9.1 cm), and A/X drops it like on the other weapons. After loading an emptied sniper, the bolt must be worked (B/Y) to chamber a round; the trigger only clicks until then. Its tray slot holds this box magazine (the stripper clip is retired).
+   - **AKM:** the old hold could put the magazine's feed end the wrong way, so it never lined up with the magwell. Changes:
+     - the hold is fitted to the hand (item 2);
+     - the seat window is wider: 75 mm and an alignment of 0.3;
+     - an amber **ghost magazine** appears in the magwell while a matching magazine is within 30 cm;
+     - while a magazine is within 15 cm without seating, Player.log records its distance and alignment once a second, for the next headset diagnosis.
+   - **New test, `Round8ReloadTests.RealHandsReloadEveryWeaponFromTheTray`:**
+     - the rig's real Near-Far interactors are used: the right hand holds each weapon, and the left takes that weapon's magazine from the booth tray;
+     - only the left controller moves, pushing the magazine up into the magwell;
+     - all five weapons seat with a full magazine and fire afterwards; the sniper fires only after its bolt is worked.
+   - **New test, `MirroredHandsWithRolledWristsReloadToo`:** the same for a left-handed shooter (weapon in the left hand, magazine in the right), with both wrists rolled (pistol, AKM, sniper).
+2. **"The hand holding the new magazine is awkward, like holding it the opposite way."**
+   - `MagazineGrabInteractable` fits the grip to the grabbing hand's own palm when the grab starts:
+     - the body runs through the fist, feed end up past the thumb and index;
+     - the nose points along the fingers; left and right are mirrored;
+     - the palm sits 40 % up the body. On short magazines it sits lower so the feed end is always 75 mm above the palm centre: the pistol and sniper magazines no longer vanish inside the fist.
+   - The fingers close around the magazine with a dedicated "MagazineHold" pose instead of a fist through it.
+   - **Measured in both tests:** feed end up 0.88, nose along the fingers 1.00, body 0–19 mm from the palm, feed end 75–121 mm above the palm.
+   - Review renders: `Logs/shots/r8_*_hold_{side,front,eye}.png`; `r8_m_*` are the mirrored ones.
+3. **"The Challenges menu is not clear: what is the difference between Easy, Medium and Hard?"**
+   - Each difficulty button shows its key numbers, for example "Medium / 10 m | x1.5".
+   - A details box describes the selected difficulty:
+     - Accuracy: number of shots, target distance (Easy 5 m, Medium 10 m, Hard 15 m, now used by the challenge itself), the maximum score and the grade range;
+     - Moving Targets: duration, target speed, sideways travel, pop-up time and score multiplier.
+   - Personal bests are shown for the selected difficulty. The results page explains the grade.
+   - Review render: `Logs/shots/r6_07_tablet_challenges.png`.
+4. **"2 s of one-handed firing before the gun flies is too long; make it 1 s or a random 0.3 to 1.3 s, and don't mention the time in How to Play."**
+   - The rifle, AKM and sniper draw a new random limit between 0.3 and 1.3 s for every one-handed string of fire.
+   - How to Play now only says heavy rifles fired one-handed get torn from the grip. Its font is larger (21).
+   - **Tests:** `Round6GameplayTests` check the 0.3–1.3 s settings, a wrench inside that window, and the drawn limit. The AKM full-auto rate test now fires with two hands.
+
+**Still unverified on hardware:**
+- whether the fitted magazine hold looks right with real controllers;
+- whether the AKM now seats for the owner (if not, Player.log has the distance and alignment lines);
+- how the random wrench feels.
+
 ## Stage 12: 0.5.1 — grippable magazines for every weapon, trigger finger on the trigger, glance ammo counter, touch tablets (2026-12-03, PCVR only) — **ACCEPTED by the tests, headset check pending**
 **Starting point:** `ea9371e` (0.5.0). The 0.4.1 save point (`v0.4.1-save`) is unchanged.
 

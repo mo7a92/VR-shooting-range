@@ -170,6 +170,12 @@ namespace VRRange.Tests
         public IEnumerator RapidRifleFireAccumulatesMuzzleClimbAndTheSupportHandReducesIt()
         {
             var rifle = XrTestRig.Find(WeaponClass.Rifle);
+            // this test measures recoil climb; the one-handed wrench (0.3 to 1.3 s since 0.5.2, covered by Round6GameplayTests)
+            // would tear the rifle away mid-burst, so it is off here and restored afterwards
+            float wrenchLo = rifle.Definition.oneHandWrenchSeconds;
+            try
+            {
+            rifle.Definition.oneHandWrenchSeconds = 0f;
             var attach = m_Right.GetAttachTransform(rifle.Grab);
             yield return Grab(m_Right, rifle);
             yield return XrTestRig.WaitSeconds(1.0f);
@@ -212,6 +218,8 @@ namespace VRRange.Tests
             Assert.Less(tenSupported, ten * 0.5f, $"supported burst climbs less than half ({tenSupported:0.0} vs {ten:0.0} deg)");
             Assert.Greater(tenSupported, 0.5f, "but recoil is still felt");
             Release(m_Left, rifle); Release(m_Right, rifle);
+            }
+            finally { rifle.Definition.oneHandWrenchSeconds = wrenchLo; }
         }
 
         // ------------------------------------------------------------------ 4. pistol support hand + hand-over

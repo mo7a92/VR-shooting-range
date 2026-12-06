@@ -86,18 +86,21 @@ namespace VRRange.Tests
                 Assert.IsTrue(sniper.CycleBolt()); yield return XrTestRig.WaitSeconds(sniper.Definition.boltCycleSeconds + 0.1f);
             }
             Assert.AreEqual(0, sniper.Rounds); Assert.AreEqual(5, fired);
-            // 0.5.0: the bolt action is reloaded with a stripper clip pushed into the action by the other hand; the fired case is
-            // still in the chamber, so the bolt is worked afterwards
-            Assert.IsNull(sniper.EjectMagazine(), "the fixed magazine does not drop"); Assert.IsTrue(sniper.HasMagazine);
-            var clipHand = XrTestRig.MakeHand("ClipHand", sniper.MagWell.position + Vector3.right * 0.2f, Quaternion.identity, InteractorHandedness.Left);
-            var clip = sniper.SpawnMagazine(sniper.MagWell.position + Vector3.up * 0.3f, sniper.MagWell.rotation, 5);
-            Assert.IsTrue(clip.IsStripperClip);
-            yield return XrTestRig.InsertByHand(clipHand, sniper, clip);
-            Assert.AreEqual(5, sniper.Rounds, "five rounds stripped into the magazine"); Assert.IsTrue(clip == null || clip.IsConsumed);
-            Assert.IsFalse(sniper.NeedsBoltCycle, "the bolt was worked after the last shot");
+            // 0.5.2 (owner): the bolt action drops its box magazine like the others; a fresh one pushed in by the other hand loads
+            // it, and the bolt is worked to chamber the first round (the gun had run dry)
+            var empty = sniper.EjectMagazine();
+            Assert.IsNotNull(empty, "A / X drops the sniper's magazine"); Assert.IsFalse(sniper.HasMagazine); Assert.AreEqual(0, empty.Rounds);
+            var magHand = XrTestRig.MakeHand("MagHand", sniper.MagWell.position + Vector3.right * 0.2f, Quaternion.identity, InteractorHandedness.Left);
+            var fresh = sniper.SpawnMagazine(sniper.MagWell.position + Vector3.down * 0.3f, sniper.MagWell.rotation, 5);
+            Assert.IsFalse(fresh.IsStripperClip, "a box magazine, not a clip");
+            yield return XrTestRig.InsertByHand(magHand, sniper, fresh);
+            Assert.IsTrue(sniper.HasMagazine); Assert.AreEqual(5, sniper.Rounds, "five rounds"); Assert.IsTrue(fresh == null || fresh.IsConsumed);
+            Assert.IsTrue(sniper.NeedsBoltCycle, "nothing in the chamber yet: work the bolt");
             yield return XrTestRig.WaitSeconds(sniper.Definition.SecondsBetweenShots + 0.05f);
-            Assert.IsTrue(sniper.TryFire(), "fires from the fresh clip"); Assert.AreEqual(4, sniper.Rounds);
-            Object.Destroy(clipHand.gameObject);
+            Assert.IsFalse(sniper.TryFire(), "the trigger only clicks before the bolt is worked");
+            Assert.IsTrue(sniper.CycleBolt()); yield return XrTestRig.WaitSeconds(sniper.Definition.boltCycleSeconds + sniper.Definition.SecondsBetweenShots + 0.1f);
+            Assert.IsTrue(sniper.TryFire(), "fires from the fresh magazine"); Assert.AreEqual(4, sniper.Rounds);
+            Object.Destroy(magHand.gameObject);
             sniper.ToggleFireMode(); Assert.AreEqual(FireMode.Semi, sniper.CurrentFireMode, "B / Y works the bolt; there is no auto mode");
             XrTestRig.Release(hand, sniper);
         }
@@ -168,12 +171,16 @@ namespace VRRange.Tests
             XrTestRig.PullTrigger(hand, akm); yield return XrTestRig.WaitSeconds(0.5f); XrTestRig.ReleaseTrigger(hand, akm);
             Assert.AreEqual(1, shots, "semi: one shot per pull");
             akm.ToggleFireMode(); Assert.AreEqual(FireMode.Auto, akm.CurrentFireMode);
+            // 0.5.2: a heavy rifle fired one-handed is torn away within 0.3 to 1.3 s, so a full second of auto fire takes both hands
+            var support = XrTestRig.MakeHand("L", HandPos + new Vector3(-0.05f, 0.03f, 0.3f), Quaternion.identity, InteractorHandedness.Left); m_Temp.Add(support.gameObject);
+            yield return XrTestRig.Grab(support, akm);
+            Assert.IsTrue(akm.IsTwoHanded, "support hand on");
             shots = 0; float t0 = Time.time;
             XrTestRig.PullTrigger(hand, akm); yield return XrTestRig.WaitSeconds(1.0f); XrTestRig.ReleaseTrigger(hand, akm);
             float rate = shots / Mathf.Max(0.01f, Time.time - t0) * 60f;
             Assert.That(shots, Is.InRange(7, 12), $"auto: ~600 rpm ({shots} shots, {rate:0} rpm)");
-            Assert.IsTrue(akm.IsTwoHanded == false && akm.HandCount == 1);
-            XrTestRig.Release(hand, akm);
+            Assert.AreEqual(2, akm.HandCount, "held through the whole burst with both hands");
+            XrTestRig.Release(support, akm); XrTestRig.Release(hand, akm);
         }
 
         [UnityTest]

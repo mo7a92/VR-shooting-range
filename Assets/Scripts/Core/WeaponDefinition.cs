@@ -104,6 +104,8 @@ namespace VRRange.Core
         [Header("One-handed control (0.5.0)")]
         [Tooltip("Heavy weapons: firing one-handed for this long (seconds of continuous shooting) wrenches the weapon out of the hand. 0 = never.")]
         [Range(0f, 10f)] public float oneHandWrenchSeconds = 0f;
+        [Tooltip("0.5.2: when larger than oneHandWrenchSeconds, every one-handed string draws its limit at random between the two (unpredictable).")]
+        [Range(0f, 10f)] public float oneHandWrenchMaxSeconds = 0f;
         [Tooltip("Shots closer together than this count as one continuous one-handed string (bolt actions need the bolt time on top).")]
         [Range(0.1f, 3f)] public float oneHandStreakGapSeconds = 0.45f;
         [Tooltip("Seconds the wrenched-away weapon cannot be grabbed again (it is flying / falling).")]

@@ -92,7 +92,21 @@ namespace VRRange.Weapons
             if (m_Grab != null) { m_Grab.selectExited.RemoveListener(OnReleased); m_Grab.selectEntered.RemoveListener(OnGrabbed); }
         }
 
-        void OnGrabbed(SelectEnterEventArgs args) { }
+        void OnGrabbed(SelectEnterEventArgs args)
+        {
+            // the visible hand closes round the magazine (not into a fist through it)
+            m_Hand = null;
+            if (args.interactorObject is XRBaseInputInteractor input)
+            {
+                var scope = input.transform.parent != null ? input.transform.parent : input.transform;
+                m_Hand = scope.GetComponentInChildren<VRRange.Hands.HandPresence>(true);
+            }
+        }
+
+        VRRange.Hands.HandPresence m_Hand;
+        static VRRange.Hands.HandPose s_HoldPose;
+        /// <summary>The visible hand holding this magazine, or null.</summary>
+        public VRRange.Hands.HandPresence HoldingHand => IsHeld ? m_Hand : null;
         void OnReleased(SelectExitEventArgs args)
         {
             m_LooseSince = Time.time;
@@ -106,6 +120,11 @@ namespace VRRange.Weapons
 
         void Update()
         {
+            if (m_Hand != null && IsHeld)
+            {
+                if (s_HoldPose == null) s_HoldPose = VRRange.Hands.HandPose.Create("MagazineHold", 0.45f, 0.58f, 0.66f, 0.7f, 0.72f, 0.25f, false);
+                m_Hand.OverridePose(s_HoldPose, 0.15f);
+            }
             if (m_Consumed || m_Racked || Grab.isSelected) return;
             if (transform.position.y < -1f || Time.time - m_LooseSince > m_DespawnAfterSeconds) Destroy(gameObject);
         }

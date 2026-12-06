@@ -235,7 +235,7 @@ namespace VRRange.Modes
                     // challenges are standardised (personal bests stay comparable): paper bullseye at normal speed
                     case GameMode.AccuracyChallenge:
                         lane.SetTargetType(TargetType.Bullseye);
-                        lane.SetDistance(m_Settings != null ? m_Settings.accuracyChallengeDistance : 10f);
+                        lane.SetDistance(m_Settings != null ? m_Settings.AccuracyDistance(m_Difficulty) : 10f); // 0.5.2: 5 / 10 / 15 m
                         lane.SetMotion(TargetMotion.Static, m_Difficulty);
                         break;
                     case GameMode.MovingTargetChallenge:

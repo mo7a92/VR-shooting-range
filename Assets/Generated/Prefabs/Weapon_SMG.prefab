@@ -1217,7 +1217,9 @@ MonoBehaviour:
   m_EjectionPort: {fileID: 5427557582981243021}
   m_MagWell: {fileID: 3817796842943500057}
   m_MagazinePrefab: {fileID: 8699073540925287526, guid: d4d59d2f9074c724b9c0e0fa57e13c48, type: 3}
-  m_InsertRadius: 0.065
+  m_InsertRadius: 0.075
+  m_InsertAlignment: 0.3
+  m_GhostMaterial: {fileID: 2100000, guid: 7a9833d1723344d4985006825f1b3940, type: 2}
 --- !u!114 &2207543100842857446
 MonoBehaviour:
   m_ObjectHideFlags: 0

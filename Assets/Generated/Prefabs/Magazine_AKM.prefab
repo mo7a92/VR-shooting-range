@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 5499287808630393782}
   - component: {fileID: 4749083943069890152}
   - component: {fileID: 8975159810373310679}
-  - component: {fileID: 816398753365003043}
+  - component: {fileID: 3965653723454699887}
   - component: {fileID: 3748424463154089223}
   m_Layer: 8
   m_Name: Magazine_AKM
@@ -189,7 +189,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.030128632, y: 0.2009987, z: 0.15975744}
   m_Center: {x: 0, y: -0.10049935, z: 0}
---- !u!114 &816398753365003043
+--- !u!114 &3965653723454699887
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -198,9 +198,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 6054481601244219508}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
+  m_Script: {fileID: 11500000, guid: 0f319a7e1121fbb4392653bbed19e40f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable
+  m_EditorClassIdentifier: VRRange.Runtime::VRRange.Weapons.MagazineGrabInteractable
   m_InteractionManager: {fileID: 0}
   m_Colliders: []
   m_InteractionLayers:
@@ -318,6 +318,8 @@ MonoBehaviour:
   m_LimitAngularVelocity: 0
   m_MaxLinearVelocityDelta: 10
   m_MaxAngularVelocityDelta: 20
+  m_PalmHeight: 0.4
+  m_TopClearance: 0.075
 --- !u!114 &3748424463154089223
 MonoBehaviour:
   m_ObjectHideFlags: 0

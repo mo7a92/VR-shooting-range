@@ -92,19 +92,20 @@ namespace VRRange.Editor
             // Heavy weapons fired one-handed for 2 s are wrenched out of the hand (owner, 0.5.0). The bolt action's string allows the
             // bolt time between shots. Pistol and SMG stay controllable one-handed.
             OneHand(Pistol, 0f, 0.45f); OneHand(Smg, 0f, 0.45f);
-            OneHand(Rifle, 2f, 0.45f); OneHand(Akm, 2f, 0.45f); OneHand(Sniper, 2f, 1.1f);
+            // 0.5.2 (owner): sooner and unpredictable - anywhere from 0.3 to 1.3 s of one-handed fire, drawn anew each string
+            OneHand(Rifle, 0.3f, 0.45f, 1.3f); OneHand(Akm, 0.3f, 0.45f, 1.3f); OneHand(Sniper, 0.3f, 1.1f, 1.3f);
             // manual reloads: box magazines everywhere except the bolt action, which takes a stripper clip
-            foreach (var w in new[] { Pistol, Rifle, Smg, Akm }) if (w != null) { w.reloadStyle = ReloadStyle.DetachableMagazine; EditorUtility.SetDirty(w); }
-            if (Sniper != null) { Sniper.reloadStyle = ReloadStyle.StripperClip; EditorUtility.SetDirty(Sniper); }
+            // 0.5.2 (owner): every weapon, the bolt action included, drops its box magazine on A / X and takes a fresh one by hand
+            foreach (var w in new[] { Pistol, Rifle, Smg, Akm, Sniper }) if (w != null) { w.reloadStyle = ReloadStyle.DetachableMagazine; EditorUtility.SetDirty(w); }
             BuildHandPoses(force);
             AssetDatabase.SaveAssets();
             SetupLog.Ok("ScoringRules, GameModeSettings, 5 WeaponDefinitions (with handling profiles) and hand poses ready in Assets/Settings");
         }
 
-        static void OneHand(WeaponDefinition w, float wrenchSeconds, float streakGap)
+        static void OneHand(WeaponDefinition w, float wrenchSeconds, float streakGap, float wrenchMaxSeconds = 0f)
         {
             if (w == null) return;
-            w.oneHandWrenchSeconds = wrenchSeconds; w.oneHandStreakGapSeconds = streakGap; w.wrenchRegrabDelaySeconds = 0.9f;
+            w.oneHandWrenchSeconds = wrenchSeconds; w.oneHandWrenchMaxSeconds = wrenchMaxSeconds; w.oneHandStreakGapSeconds = streakGap; w.wrenchRegrabDelaySeconds = 0.9f;
             EditorUtility.SetDirty(w);
         }
 

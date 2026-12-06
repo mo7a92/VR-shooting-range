@@ -24,7 +24,7 @@ MonoBehaviour:
   roundsPerMinute: 60
   magazineSize: 5
   reloadSeconds: 2.8
-  reloadStyle: 1
+  reloadStyle: 0
   muzzleVelocity: 830
   spreadDegrees: 0.04
   gravityMultiplier: 1
@@ -55,7 +55,8 @@ MonoBehaviour:
   instabilityDecayPerSecond: 1.4
   maxRecoilPitchDegrees: 40
   maxRecoilYawDegrees: 14
-  oneHandWrenchSeconds: 2
+  oneHandWrenchSeconds: 0.3
+  oneHandWrenchMaxSeconds: 1.3
   oneHandStreakGapSeconds: 1.1
   wrenchRegrabDelaySeconds: 0.9
   hapticAmplitude: 1

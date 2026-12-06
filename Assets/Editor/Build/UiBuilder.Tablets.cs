@@ -139,18 +139,21 @@ namespace VRRange.Editor
             // CHALLENGES
             var ch = Page(screen, "PageChallenges");
             t.pages[(int)TabletPage.Challenges] = ch;
-            t.accuracyButton = Button(ch, "Accuracy", "ACCURACY CHALLENGE", new Vector2(-190, 62), 360, 92, ButtonPrimary);
-            SetButtonText(t.accuracyButton, "ACCURACY CHALLENGE\n<size=65%>20 shots, static bullseye, 10 m</size>", 26);
-            t.movingButton = Button(ch, "Moving", "MOVING TARGETS", new Vector2(190, 62), 360, 92, ButtonPrimary);
-            SetButtonText(t.movingButton, "MOVING TARGETS\n<size=65%>60 seconds, targets on the move</size>", 26);
-            Label(ch, "DifficultyTitle", "DIFFICULTY", 20, new Vector2(-312, -20), 150, 40, AccentColor, TextAlignmentOptions.Left);
+            // 0.5.2 (owner: "what is the difference between hard, medium and easy?"): the page says exactly what each challenge is and
+            // what the selected difficulty changes in it (RangeTablet fills the texts from the game settings)
+            t.accuracyButton = Button(ch, "Accuracy", "ACCURACY", new Vector2(-190, 80), 360, 76, ButtonPrimary);
+            SetButtonText(t.accuracyButton, "ACCURACY\n<size=62%>20 shots at a still target</size>", 25);
+            t.movingButton = Button(ch, "Moving", "MOVING TARGETS", new Vector2(190, 80), 360, 76, ButtonPrimary);
+            SetButtonText(t.movingButton, "MOVING TARGETS\n<size=62%>60 seconds, hit as many as you can</size>", 25);
+            Label(ch, "DifficultyTitle", "DIFFICULTY", 19, new Vector2(-322, 12), 130, 40, AccentColor, TextAlignmentOptions.Left);
             t.difficultyButtons = new[]
             {
-                Button(ch, "Easy", "Easy", new Vector2(-120, -20), 160, 50), Button(ch, "Medium", "Medium", new Vector2(55, -20), 160, 50), Button(ch, "Hard", "Hard", new Vector2(230, -20), 160, 50)
+                Button(ch, "Easy", "Easy", new Vector2(-132, 12), 170, 52), Button(ch, "Medium", "Medium", new Vector2(48, 12), 170, 52), Button(ch, "Hard", "Hard", new Vector2(228, 12), 170, 52)
             };
-            t.bestLabel = Label(ch, "Best", "", 19, new Vector2(0, -74), TabletW - 40, 32, TextMuted);
-            t.challengeNote = Label(ch, "Note", "", 18, new Vector2(0, -112), TabletW - 40, 32, TextMuted);
-            t.endChallengeButton = Button(ch, "EndChallenge", "End Challenge", new Vector2(0, -170), 300, 50, DangerColor);
+            RectImage(ch, "DetailsBox", new Vector2(0, -78), new Vector2(TabletW - 30, 116), new Color(0.09f, 0.1f, 0.13f, 1f));
+            t.challengeNote = Label(ch, "Details", "", 17, new Vector2(0, -78), TabletW - 56, 110, Color.white, TextAlignmentOptions.Left);
+            t.bestLabel = Label(ch, "Best", "", 17, new Vector2(-150, -170), 440, 40, TextMuted, TextAlignmentOptions.Left);
+            t.endChallengeButton = Button(ch, "EndChallenge", "End Challenge", new Vector2(250, -170), 240, 44, DangerColor);
             // RESULTS
             var rs = Page(screen, "PageResults");
             t.pages[(int)TabletPage.Results] = rs;
@@ -176,11 +179,10 @@ namespace VRRange.Editor
                 "<b><color=#FAB833>GRIP</color></b>  take a weapon off the armory wall (left wall)\n" +
                 "<b><color=#FAB833>TRIGGER</color></b>  fire      <b><color=#FAB833>B / Y</color></b>  fire mode  |  sniper: work the bolt\n" +
                 "<b><color=#FAB833>A / X</color></b>  drop the magazine\n" +
-                "<b><color=#FAB833>RELOAD</color></b>  grip a fresh magazine from your belt (reach to your hip) or the booth tray, push it up into the magwell\n" +
-                "<b><color=#FAB833>SNIPER</color></b>  push a stripper clip into the right side of the action\n" +
-                "<b><color=#FAB833>HEAVY RIFLES</color></b>  use both hands: fired one-handed for 2 s they are torn from your hand\n" +
-                "<b><color=#FAB833>MOVE</color></b>  left stick teleport, right stick snap turn.  Point at this tablet and pull the trigger to use it.",
-                18, new Vector2(0, -52), TabletW - 50, 300, Color.white, TextAlignmentOptions.TopLeft);
+                "<b><color=#FAB833>RELOAD</color></b>  grab a magazine from the tray on your bench (or your hip pouch) and push it up into the gun - a ghost shows where it goes. Sniper: then work the bolt\n" +
+                "<b><color=#FAB833>HEAVY RIFLES</color></b>  hold them with both hands - fired one-handed they get torn from your grip\n" +
+                "<b><color=#FAB833>MOVE</color></b>  left stick teleport, right stick turn.  Touch this tablet with your finger, or point at it and pull the trigger.",
+                21, new Vector2(0, -56), TabletW - 50, 310, Color.white, TextAlignmentOptions.TopLeft);
             foreach (var p in t.pages) if (p != null && p != home) p.SetActive(false);
             EditorUtility.SetDirty(t);
         }

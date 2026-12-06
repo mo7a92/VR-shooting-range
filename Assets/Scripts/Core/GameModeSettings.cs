@@ -30,6 +30,8 @@ namespace VRRange.Core
         [Header("Accuracy Challenge")]
         [Range(5, 100)] public int accuracyChallengeShots = 20;
         public float accuracyChallengeDistance = 10f;
+        [Tooltip("0.5.2: the Accuracy Challenge's target distance per difficulty (Easy, Medium, Hard): difficulty now changes it.")]
+        public float[] accuracyDistances = { 5f, 10f, 15f };
 
         [Header("Moving Target Challenge")]
         [Range(15, 300)] public int movingChallengeSeconds = 60;
@@ -62,6 +64,9 @@ namespace VRRange.Core
         public float SpeedMultiplier(int index) => speedPresets != null && speedPresets.Length > 0 ? speedPresets[Mathf.Clamp(index, 0, speedPresets.Length - 1)] : 1f;
         public string SpeedName(int index) => speedNames != null && speedNames.Length > 0 ? speedNames[Mathf.Clamp(index, 0, speedNames.Length - 1)] : "Normal";
         public int SpeedCount => speedPresets != null ? speedPresets.Length : 0;
+
+        /// <summary>Accuracy Challenge target distance for a difficulty.</summary>
+        public float AccuracyDistance(Difficulty d) => accuracyDistances != null && accuracyDistances.Length > (int)d ? accuracyDistances[(int)d] : accuracyChallengeDistance;
 
         public float ClampDistance(float d)
         {

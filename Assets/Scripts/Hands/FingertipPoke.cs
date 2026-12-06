@@ -46,7 +46,7 @@ namespace VRRange.Hands
         {
             if (m_Hand == null || m_Point == null) return;
             // point at a tablet with a free hand
-            bool free = m_Hand.HeldWeapon == null;
+            bool free = m_Hand.HeldWeapon == null && !VRRange.Weapons.Magazine.Active.Exists(m => m != null && m.HoldingHand == m_Hand);
             IsPointing = false;
             if (free && m_Hand.TryGetTip(HandPresence.Finger.Index, out var tip))
                 foreach (var t in RangeTablet.All)

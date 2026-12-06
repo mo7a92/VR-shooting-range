@@ -89,14 +89,15 @@ namespace VRRange.Tests
         public IEnumerator HeavyRifleFiredOneHandedForTwoSecondsIsTornFromTheHand()
         {
             var rifle = ById("rifle");
-            Assert.AreEqual(2f, rifle.Definition.oneHandWrenchSeconds, "heavy weapons: 2 s one-handed");
+            Assert.AreEqual(0.3f, rifle.Definition.oneHandWrenchSeconds, 1e-4f, "0.5.2: from 0.3 s"); Assert.AreEqual(1.3f, rifle.Definition.oneHandWrenchMaxSeconds, 1e-4f, "to 1.3 s");
             var hand = Hand("R", HandPos, InteractorHandedness.Right);
             yield return XrTestRig.Grab(hand, rifle);
             float at = -1f; int anyWrench = 0; System.Action<Weapon> any = _ => anyWrench++; Weapon.AnyWrenched += any;
             yield return FireFor(rifle, hand, 3.5f, t => at = t);
             Weapon.AnyWrenched -= any;
             Assert.Greater(at, 0f, "the rifle was torn from the hand");
-            Assert.That(at, Is.InRange(1.9f, 2.4f), "after about two seconds of one-handed fire");
+            Assert.That(at, Is.InRange(0.25f, 1.45f), "within the 0.3 to 1.3 s window (plus a frame and a shot interval)");
+            Assert.That(rifle.CurrentWrenchLimit, Is.InRange(0.3f, 1.3f), "the drawn limit");
             Assert.AreEqual(1, anyWrench);
             Assert.IsFalse(rifle.IsHeld, "the hand let go"); Assert.IsFalse(hand.hasSelection);
             Assert.IsTrue(rifle.IsRegrabBlocked, "it cannot be caught at once");
@@ -142,7 +143,7 @@ namespace VRRange.Tests
             yield return XrTestRig.Grab(hand, sniper);
             float at = -1f;
             yield return FireFor(sniper, hand, 5f, t => at = t);
-            Assert.Greater(at, 1.9f, "a bolt-action string of shots one-handed for 2 s"); Assert.Less(at, 4f);
+            Assert.Greater(at, 0.25f, "a bolt-action string of shots one-handed"); Assert.Less(at, 3f);
             Assert.IsFalse(sniper.IsHeld);
             sniper.GetComponent<WeaponHome>().ReturnHome();
         }
@@ -303,9 +304,9 @@ namespace VRRange.Tests
             XrTestRig.Manager.SelectExit((IXRSelectInteractor)left, (IXRSelectInteractable)akmMag.Grab); yield return null; yield return null;
             var body = akmMag.GetComponent<Rigidbody>();
             Assert.IsFalse(body.isKinematic, "a dropped magazine is a physics object"); Assert.IsTrue(body.useGravity);
-            // the sniper clip goes into the sniper
-            var sniperClip = rack.Slots.First(s => s.current != null && s.current.WeaponId == "sniper").current;
-            Assert.IsTrue(sniperClip.IsStripperClip);
+            // the sniper's tray slot holds its box magazine (0.5.2)
+            var sniperMag = rack.Slots.First(s => s.current != null && s.current.WeaponId == "sniper").current;
+            Assert.IsFalse(sniperMag.IsStripperClip);
             XrTestRig.Release(right, rifle); rifle.GetComponent<WeaponHome>().ReturnHome();
         }
 

@@ -56,6 +56,7 @@ MonoBehaviour:
   maxRecoilPitchDegrees: 28
   maxRecoilYawDegrees: 11
   oneHandWrenchSeconds: 0
+  oneHandWrenchMaxSeconds: 0
   oneHandStreakGapSeconds: 0.45
   wrenchRegrabDelaySeconds: 0.9
   hapticAmplitude: 0.9
